@@ -136,11 +136,11 @@ Nix shell, git, and planning docs.
 - [✓] `.gitignore`, `lib.rs` public-export skeleton
 - [✓] `docs/PORTING_PLAN.md`, `docs/API_MAPPING.md`
 - [✓] `PROJECT.md` from `project_template.md`
-- [ ] `git init` + initial commit
+- [✓] `git init` + initial commit
 
 **Checks**
 - [✓] `cargo build` green
-- [~] `cargo clippy` warning-free — to run inside `nix develop`
+- [✓] `cargo clippy` warning-free
 
 ### Phase 1: ANSI primitives & color [✓]
 **Description**: Port the `x/ansi` subset and `color.go`/`colorprofile`/
@@ -208,7 +208,7 @@ hard newlines. Tracked for Phase 7.
 - [✓] `ranges.rs`: `Range`, `new_range`, `style_ranges`
 
 **Checks**
-- [✓] `cargo build` green; covered by integration tests in Phase 7
+- [✓] `cargo build` green
 
 ### Phase 5: Compositing (Layer / Canvas) [ ]
 **Description**: Port `layer.go` + `canvas.go`. Requires a hand-ported
