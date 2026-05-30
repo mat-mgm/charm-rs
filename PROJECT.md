@@ -227,17 +227,17 @@ compositing, hit-testing, and rendering back to a styled string.
 
 **Dependencies**: Phase 1–3. **Design confirmation required before starting.**
 
-### Phase 6: Subpackages (list / tree / table) [ ]
+### Phase 6: Subpackages (list / tree / table) [✓]
 **Description**: Port the `list`, `tree`, and `table` subpackages, which build
 on the core `Style`.
 
 **Tasks**
-- [ ] `tree`: nodes/children, enumerators, renderer
-- [ ] `list`: enumerators (bullet/arabic/roman/alphabet), built on `tree`
-- [ ] `table`: rows/columns, borders, width/height resizing, style functions
+- [✓] `tree`: nodes/children, enumerators, renderer
+- [✓] `list`: enumerators (bullet/arabic/roman/alphabet), built on `tree`
+- [✓] `table`: rows/columns, borders, width/height resizing, style functions
 
 **Checks**
-- [ ] ported subpackage unit tests pass (subset of Go golden tests)
+- [✓] ported subpackage unit tests pass (subset of Go golden tests)
 
 **Dependencies**: Phase 3 (and Phase 2 join/border).
 

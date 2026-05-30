@@ -31,11 +31,14 @@ pub mod cellbuf;
 pub mod color;
 pub mod join;
 pub mod layer;
+pub mod list;
 pub mod position;
 pub mod ranges;
 pub mod runes;
 pub mod size;
 pub mod style;
+pub mod table;
+pub mod tree;
 pub mod whitespace;
 pub mod wrap;
 
