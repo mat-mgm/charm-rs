@@ -26,8 +26,11 @@
 pub mod align;
 pub mod ansi;
 pub mod border;
+pub mod canvas;
+pub mod cellbuf;
 pub mod color;
 pub mod join;
+pub mod layer;
 pub mod position;
 pub mod ranges;
 pub mod runes;
@@ -56,3 +59,7 @@ pub use wrap::wrap;
 
 // Border presets are namespaced under `border::` (e.g. `border::rounded_border()`).
 pub use border::Border;
+
+// Compositing: Layer/Canvas/Compositor are namespaced under their modules.
+pub use canvas::Canvas;
+pub use layer::{Bounds, Compositor, Layer, LayerHit};

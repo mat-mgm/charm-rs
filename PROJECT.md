@@ -210,20 +210,20 @@ hard newlines. Tracked for Phase 7.
 **Checks**
 - [✓] `cargo build` green
 
-### Phase 5: Compositing (Layer / Canvas) [ ]
+### Phase 5: Compositing (Layer / Canvas) [✓]
 **Description**: Port `layer.go` + `canvas.go`. Requires a hand-ported
 cell-buffer screen (Go uses `ultraviolet`): styled-string drawing, z-ordered
 compositing, hit-testing, and rendering back to a styled string.
 
 **Tasks**
-- [ ] `cellbuf` module: `Cell`/`ScreenBuffer` with width-aware set/get, draw,
+- [✓] `cellbuf` module: `Cell`/`ScreenBuffer` with width-aware set/get, draw,
       and `render()` to ANSI string (reuse ideas from `bubbletea-rs`'s renderer)
-- [ ] `Layer` (content, x/y/z, children, bounds) + `Canvas` (compose/render)
-- [ ] `Compositor` (flatten, z-sort, draw, hit test, `get_layer`)
+- [✓] `Layer` (content, x/y/z, children, bounds) + `Canvas` (compose/render)
+- [✓] `Compositor` (flatten, z-sort, draw, hit test, `get_layer`)
 
 **Checks**
-- [ ] composited overlapping layers render at correct positions/z-order
-- [ ] hit testing returns the top-most layer
+- [✓] composited overlapping layers render at correct positions/z-order
+- [✓] hit testing returns the top-most layer
 
 **Dependencies**: Phase 1–3. **Design confirmation required before starting.**
 
