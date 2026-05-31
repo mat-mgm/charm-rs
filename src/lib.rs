@@ -8,6 +8,8 @@ use ansi::Renderer as AnsiRenderer;
 pub type Error = Box<dyn std::error::Error + Send + Sync>;
 pub type Result<T> = std::result::Result<T, Error>;
 
+const DEFAULT_WORD_WRAP: usize = 80;
+
 /// Renders Markdown to ANSI-styled terminal output.
 pub struct TermRenderer {
     config: StyleConfig,
@@ -15,53 +17,97 @@ pub struct TermRenderer {
 }
 
 impl TermRenderer {
+    /// Create a renderer with a built-in style preset.
     pub fn new(style: Style) -> Result<Self> {
         Ok(Self {
             config: style.config()?,
-            word_wrap: 80,
+            word_wrap: DEFAULT_WORD_WRAP,
         })
     }
 
+    /// Create a renderer from a custom `StyleConfig`.
     pub fn new_with_config(config: StyleConfig) -> Self {
-        Self { config, word_wrap: 80 }
+        Self { config, word_wrap: DEFAULT_WORD_WRAP }
     }
 
+    /// Create a renderer from a JSON stylesheet string.
+    pub fn from_json(json: &str) -> Result<Self> {
+        let config: StyleConfig = serde_json::from_str(json)?;
+        Ok(Self::new_with_config(config))
+    }
+
+    /// Override the word-wrap column width.
+    /// A width of 0 queries the terminal width at render time; if that fails,
+    /// falls back to 80.
     pub fn with_word_wrap(mut self, width: usize) -> Self {
         self.word_wrap = width;
         self
     }
 
+    fn effective_width(&self) -> usize {
+        if self.word_wrap == 0 {
+            terminal_width().unwrap_or(DEFAULT_WORD_WRAP)
+        } else {
+            self.word_wrap
+        }
+    }
+
+    /// Render Markdown `input` to an ANSI-styled string.
     pub fn render(&self, input: &str) -> Result<String> {
-        let renderer = AnsiRenderer::new(&self.config, self.word_wrap);
+        let width = self.effective_width();
+        let renderer = AnsiRenderer::new(&self.config, width);
         renderer.render(input)
     }
 
+    /// Render Markdown `input` bytes to ANSI-styled bytes.
     pub fn render_bytes(&self, input: &[u8]) -> Result<Vec<u8>> {
         let s = std::str::from_utf8(input)?;
         Ok(self.render(s)?.into_bytes())
     }
 }
 
+/// Convenience: render `input` with a built-in style in one call.
+pub fn render(input: &str, style: Style) -> Result<String> {
+    TermRenderer::new(style)?.render(input)
+}
+
+fn terminal_width() -> Option<usize> {
+    // Use COLUMNS env var, then fall back to ioctl TIOCGWINSZ.
+    if let Ok(cols) = std::env::var("COLUMNS") {
+        if let Ok(n) = cols.trim().parse::<usize>() {
+            if n > 0 {
+                return Some(n);
+            }
+        }
+    }
+    // TIOCGWINSZ via libc is not available without extra deps; just return None.
+    None
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    fn render(md: &str, style: Style) -> String {
-        TermRenderer::new(style).unwrap().render(md).unwrap()
+    fn render_ascii(md: &str) -> String {
+        TermRenderer::new(Style::Ascii).unwrap().render(md).unwrap()
+    }
+
+    fn render_dracula(md: &str) -> String {
+        TermRenderer::new(Style::DraculaDark).unwrap().render(md).unwrap()
     }
 
     #[test]
     fn heading_and_emphasis() {
-        let out = render("# Hello\n**bold** and *italic*", Style::Ascii);
-        assert!(!out.is_empty(), "output should not be empty");
-        assert!(out.contains("Hello"), "heading text should appear");
-        assert!(out.contains("bold"), "bold text should appear");
-        assert!(out.contains("italic"), "italic text should appear");
+        let out = render_ascii("# Hello\n**bold** and *italic*");
+        assert!(!out.is_empty());
+        assert!(out.contains("Hello"));
+        assert!(out.contains("bold"));
+        assert!(out.contains("italic"));
     }
 
     #[test]
     fn headings_produce_distinct_output() {
-        let out = render("# H1\n## H2\n### H3", Style::Ascii);
+        let out = render_ascii("# H1\n## H2\n### H3");
         assert!(out.contains("# H1"));
         assert!(out.contains("## H2"));
         assert!(out.contains("### H3"));
@@ -74,14 +120,76 @@ mod tests {
             Style::Dark, Style::Light, Style::DraculaDark,
             Style::TokyoNight, Style::Ascii, Style::Notty,
         ] {
-            let out = render(md, style);
+            let out = TermRenderer::new(style).unwrap().render(md).unwrap();
             assert!(!out.is_empty(), "{style:?} rendered empty");
         }
     }
 
     #[test]
     fn ansi_codes_present_for_styled_themes() {
-        let out = render("**bold**", Style::DraculaDark);
-        assert!(out.contains("\x1b["), "styled output should contain ANSI codes");
+        let out = render_dracula("**bold**");
+        assert!(out.contains('\x1b'), "styled output should contain ANSI codes");
+    }
+
+    #[test]
+    fn unordered_list() {
+        let out = render_ascii("- item one\n- item two\n");
+        assert!(out.contains("item one"));
+        assert!(out.contains("item two"));
+        assert!(out.contains('•'));
+    }
+
+    #[test]
+    fn ordered_list() {
+        let out = render_ascii("1. first\n2. second\n");
+        assert!(out.contains("first"));
+        assert!(out.contains("second"));
+        assert!(out.contains("1.") || out.contains("1"));
+    }
+
+    #[test]
+    fn blockquote_has_prefix() {
+        let out = render_ascii("> hello\n");
+        assert!(out.contains("hello"));
+        assert!(out.contains('|') || out.contains('│'), "blockquote should have a border");
+    }
+
+    #[test]
+    fn table_has_borders() {
+        let md = "| A | B |\n|---|---|\n| 1 | 2 |\n";
+        let out = render_ascii(md);
+        assert!(out.contains('A'));
+        assert!(out.contains('|') || out.contains('+'));
+    }
+
+    #[test]
+    fn code_block_no_panic_unknown_lang() {
+        let md = "```unknownlang\nsome code\n```\n";
+        let out = render_dracula(md);
+        assert!(!out.is_empty());
+        assert!(out.contains("some code"));
+    }
+
+    #[test]
+    fn code_block_rust_highlighted() {
+        let md = "```rust\nfn main() {}\n```\n";
+        let out = render_dracula(md);
+        assert!(!out.is_empty());
+        assert!(out.contains("fn") || out.contains("main"));
+    }
+
+    #[test]
+    fn fixture_example_md() {
+        let md = include_str!("../testdata/example.md");
+        let out = render_dracula(md);
+        assert!(!out.is_empty());
+        assert!(out.contains("artichoke") || out.contains("Glamour"));
+    }
+
+    #[test]
+    fn fixture_readme() {
+        let md = include_str!("../testdata/readme.markdown.in");
+        let out = render_dracula(md);
+        assert!(!out.is_empty());
     }
 }

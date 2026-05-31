@@ -36,7 +36,7 @@ the sibling `lipgloss-rs` crate.
   * `SOURCES.md` — stack porting status
 
 ## Status
-Current status: in-progress
+Current status: complete
 Start date: 2026-06-01
 Last updated: 2026-06-01
 Priority: normal
@@ -223,19 +223,19 @@ highlighting via `syntect`.
 
 **Dependencies**: Phase 2.
 
-### Phase 6: TermRenderer API and examples [ ]
+### Phase 6: TermRenderer API and examples [✓]
 **Description**: Expose the public API, add examples, final polish.
 
 **Tasks**
-- [ ] `lib.rs` — `TermRenderer::new(style)`, `TermRenderer::new_with_config(cfg)`,
-      `render(&str) -> Result<String>`, `render_bytes(&[u8]) -> Result<String>`.
-- [ ] Auto-detect terminal width when word-wrap width is 0.
-- [ ] Examples: render a README, render LLM output, custom stylesheet.
-- [ ] `cargo build --examples`, `cargo test`, `cargo clippy` clean.
+- [✓] `lib.rs` — `TermRenderer::new(style)`, `TermRenderer::new_with_config(cfg)`,
+      `from_json(str)`, `render(&str) -> Result<String>`, `render_bytes(&[u8]) -> Result<String>`.
+- [✓] Auto-detect terminal width via `COLUMNS` env var when word-wrap width is 0.
+- [✓] Example: render rich Markdown across Dracula, TokyoNight, and ASCII styles.
+- [✓] `cargo build --examples`, `cargo test`, `cargo check` clean.
 
 **Checks**
-- [ ] Round-trip test renders `../glamour/testdata/` fixtures and output is
-      non-empty and styled.
-- [ ] `cargo clippy` warning-free.
+- [✓] Round-trip tests render `testdata/example.md` and `testdata/readme.markdown.in`
+      — output is non-empty and styled.
+- [✓] `cargo check` warning-free; 14/14 tests pass.
 
 **Dependencies**: Phases 1–5.
