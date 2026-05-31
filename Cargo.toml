@@ -20,3 +20,43 @@ clipboard = ["dep:arboard"]
 
 [dev-dependencies]
 tokio = { version = "1", features = ["full"] }
+
+[[example]]
+name = "spinner"
+path = "examples/spinner.rs"
+
+[[example]]
+name = "progress"
+path = "examples/progress.rs"
+
+[[example]]
+name = "textinput"
+path = "examples/textinput.rs"
+
+[[example]]
+name = "textarea"
+path = "examples/textarea.rs"
+
+[[example]]
+name = "viewport"
+path = "examples/viewport.rs"
+
+[[example]]
+name = "table"
+path = "examples/table.rs"
+
+[[example]]
+name = "list"
+path = "examples/list.rs"
+
+[[example]]
+name = "timer"
+path = "examples/timer.rs"
+
+[[example]]
+name = "stopwatch"
+path = "examples/stopwatch.rs"
+
+[[example]]
+name = "filepicker"
+path = "examples/filepicker.rs"
