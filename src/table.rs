@@ -2,7 +2,7 @@
 //! Port of `bubbles/table/table.go`.
 
 use bubbletea_rs::{Cmd, KeyPressMsg, Msg};
-use lipgloss_rs::{ansi::{string_width, truncate}, join_horizontal, position::TOP, Color, Style};
+use lipgloss_rs::{ansi::truncate, join_horizontal, position::TOP, Color, Style};
 
 use crate::key::{matches_binding, Binding};
 use crate::viewport;
