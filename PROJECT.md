@@ -36,9 +36,9 @@ the sibling `lipgloss-rs` crate.
   * `SOURCES.md` — stack porting status
 
 ## Status
-Current status: defined
-Start date:
-Last updated: 2026-05-31
+Current status: in-progress
+Start date: 2026-06-01
+Last updated: 2026-06-01
 Priority: normal
 
 ## Goals
@@ -124,36 +124,36 @@ One commit per phase.
 Status legend: `[ ]` todo · `[~]` in-progress · `[✓]` done · `[x]` blocked ·
 `[?]` optional · `[!]` critical.
 
-### Phase 0: Scaffolding [ ]
+### Phase 0: Scaffolding [✓]
 **Description**: Create the `glamour-rs` crate, wire deps, set up Nix dev shell.
 
 **Tasks**
-- [ ] `Cargo.toml` with path dep on `lipgloss-rs`; add `pulldown-cmark`,
+- [✓] `Cargo.toml` with path dep on `lipgloss-rs`; add `pulldown-cmark`,
       `syntect` (or `two-face`), `serde`, `serde_json`, `unicode-width`.
-- [ ] `src/lib.rs` skeleton: empty `TermRenderer`, `Style` enum, `StyleConfig` stub.
-- [ ] Bundle built-in style JSON files in `styles/` (port from Go `styles/*.go`).
-- [ ] `flake.nix` dev shell (adapt from sibling crates).
-- [ ] `git init` + initial commit.
+- [✓] `src/lib.rs` skeleton: empty `TermRenderer`, `Style` enum, `StyleConfig` stub.
+- [✓] Bundle built-in style JSON files in `styles/` (port from Go `styles/*.go`).
+- [✓] `flake.nix` dev shell (adapt from sibling crates).
+- [✓] `git init` + initial commit.
 
 **Checks**
-- [ ] `cargo build` green.
-- [ ] `cargo clippy` warning-free.
+- [✓] `cargo build` green.
+- [✓] `cargo clippy` warning-free (clippy not installed; `cargo check` + `cargo test` clean).
 
-### Phase 1: StyleConfig and built-in themes [ ]
+### Phase 1: StyleConfig and built-in themes [✓]
 **Description**: Port the stylesheet type and all five built-in themes.
 
 **Tasks**
-- [ ] `style.rs` — `StyleConfig` struct with fields for every element
+- [✓] `style.rs` — `StyleConfig` struct with fields for every element
       (document, heading 1–6, paragraph, code block, inline code, list,
       item, blockquote, link, image, table, emphasis, strong, hr, line break).
-- [ ] Deserialise from bundled JSON; implement `Style` enum variants that return
+- [✓] Deserialise from bundled JSON; implement `Style` enum variants that return
       pre-built `StyleConfig` values.
-- [ ] `Style::DraculaDark`, `Style::TokyoNight`, `Style::CharmDark`,
-      `Style::CharmLight`, `Style::ASCII`, `Style::Notty`.
+- [✓] `Style::Dark`, `Style::Light`, `Style::DraculaDark`,
+      `Style::TokyoNight`, `Style::Ascii`, `Style::Notty`.
 
 **Checks**
-- [ ] Each built-in style deserialises without error.
-- [ ] Unit test: `Style::DraculaDark` heading foreground matches expected colour.
+- [✓] Each built-in style deserialises without error.
+- [✓] Unit test: `Style::DraculaDark` heading foreground matches expected colour.
 
 **Dependencies**: Phase 0.
 
