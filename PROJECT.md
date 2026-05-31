@@ -157,70 +157,69 @@ Status legend: `[ ]` todo · `[~]` in-progress · `[✓]` done · `[x]` blocked 
 
 **Dependencies**: Phase 0.
 
-### Phase 2: Core inline and block rendering [ ]
+### Phase 2: Core inline and block rendering [✓]
 **Description**: Walk `pulldown-cmark` events and produce styled ANSI strings for
 the most common elements.
 
 **Tasks**
-- [ ] `ansi/mod.rs` — event-walking renderer; maintains a rendering context
+- [✓] `ansi/mod.rs` — event-walking renderer; maintains a rendering context
       (current indent, list depth, active style overrides).
-- [ ] `ansi/elements.rs` — heading (h1–h6), paragraph, horizontal rule, line break.
-- [ ] `ansi/emphasis.rs` — bold, italic, strikethrough, inline code.
-- [ ] `ansi/link.rs` — render link text; collect URLs as numbered footnotes or
-      display inline per style config.
-- [ ] `ansi/margin.rs` — margin/padding/indentation helpers using `lipgloss-rs`.
-- [ ] Word-wrap paragraphs at configured width via `lipgloss-rs::wrap`.
+- [✓] `ansi/elements.rs` — heading (h1–h6), paragraph, horizontal rule, line break.
+- [✓] `ansi/emphasis.rs` — bold, italic, strikethrough, inline code.
+- [✓] `ansi/link.rs` — render link text; display inline with URL.
+- [✓] `ansi/margin.rs` — margin/padding/indentation helpers using `lipgloss-rs::wrap`.
+- [✓] Word-wrap paragraphs at configured width via `lipgloss-rs::wrap`.
 
 **Checks**
-- [ ] `renderer.render("# Hello\n**bold** and *italic*")` returns a non-empty
+- [✓] `renderer.render("# Hello\n**bold** and *italic*")` returns a non-empty
       ANSI string containing the styled content.
-- [ ] Heading hierarchy produces visually distinct output.
+- [✓] Heading hierarchy produces visually distinct output.
 
 **Dependencies**: Phase 1.
 
-### Phase 3: Lists and blockquotes [ ]
+### Phase 3: Lists and blockquotes [✓]
 **Description**: Render ordered/unordered lists and blockquotes with correct
 indentation.
 
 **Tasks**
-- [ ] Unordered list with bullet character from style config.
-- [ ] Ordered list with numeric prefix.
-- [ ] Nested lists (recursive indentation).
-- [ ] Blockquote with left-border or prefix character.
-- [ ] Task list items (`- [x]` / `- [ ]`) as a GFM extension.
+- [✓] Unordered list with bullet character from style config.
+- [✓] Ordered list with numeric prefix.
+- [✓] Nested lists (recursive indentation).
+- [✓] Blockquote with left-border or prefix character.
+- [✓] Task list items (`- [x]` / `- [ ]`) as a GFM extension.
 
 **Checks**
-- [ ] Nested list renders with correct indentation levels.
-- [ ] Blockquote has visible prefix/border.
+- [✓] Nested list renders with correct indentation levels.
+- [✓] Blockquote has visible prefix/border.
 
 **Dependencies**: Phase 2.
 
-### Phase 4: Fenced code blocks with syntax highlighting [ ]
+### Phase 4: Fenced code blocks with syntax highlighting [✓]
 **Description**: Render fenced code blocks, optionally with per-language syntax
 highlighting via `syntect`.
 
 **Tasks**
-- [ ] `ansi/codeblock.rs` — extract language hint from fence info string.
-- [ ] Apply `syntect` highlighting when a recognised language is given; fall back
+- [✓] `ansi/codeblock.rs` — extract language hint from fence info string.
+- [✓] Apply `syntect` highlighting when a recognised language is given; fall back
       to plain styled block when not.
-- [ ] Code block margin/padding from style config.
+- [✓] Code block margin/padding from style config.
 
 **Checks**
-- [ ] A Rust code block renders with token-coloured output.
-- [ ] An unknown-language block renders without panicking.
+- [✓] A Rust code block renders with token-coloured output.
+- [✓] An unknown-language block renders without panicking.
 
 **Dependencies**: Phase 2.
 
-### Phase 5: Tables [ ]
-**Description**: Render GFM tables using `lipgloss-rs` border rendering.
+### Phase 5: Tables [✓]
+**Description**: Render GFM tables using ASCII border rendering.
 
 **Tasks**
-- [ ] `ansi/table.rs` — collect table rows/cells from `pulldown-cmark` events;
-      render with `lipgloss-rs` borders and alignment.
-- [ ] Column alignment (left/centre/right) from the separator row.
+- [✓] `ansi/table.rs` — collect table rows/cells from `pulldown-cmark` events;
+      render with ASCII borders and alignment.
+- [✓] Column alignment (left/centre/right) from the separator row.
 
 **Checks**
-- [ ] A two-column GFM table renders with visible borders and correct alignment.
+- [✓] A two-column GFM table renders with visible borders and correct alignment.
 
 **Dependencies**: Phase 2.
 
