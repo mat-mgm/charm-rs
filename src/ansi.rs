@@ -10,8 +10,8 @@ use unicode_width::UnicodeWidthStr;
 
 use crate::color::Color;
 
-/// SGR reset sequence (`ESC [ 0 m`).
-pub const RESET_STYLE: &str = "\x1b[0m";
+/// SGR reset sequence (`ESC [ m`).
+pub const RESET_STYLE: &str = "\x1b[m";
 
 /// Underline line style. Port of `ansi.Underline`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -257,11 +257,15 @@ pub fn cut(s: &str, start: usize, end: usize) -> String {
         let len = utf8_len(b);
         let e = (i + len).min(bytes.len());
         let g = std::str::from_utf8(&bytes[i..e]).unwrap_or("");
-        let w = UnicodeWidthStr::width(g);
+        let w = UnicodeWidthStr::width(g).max(1);
         if col >= end {
             break;
         }
-        if col >= start {
+        // Include a character if it lies entirely within or straddles the START
+        // of [start, end), but NOT if it straddles the END (mirrors Go's ansi.Cut):
+        //   include if: col + w > start  AND  col + w <= end
+        //   (characters that end strictly after `end` are excluded)
+        if col + w > start && col + w <= end {
             out.push_str(g);
         }
         col += w;
@@ -297,7 +301,7 @@ mod tests {
 
     #[test]
     fn strip_removes_sequences() {
-        let s = "\x1b[1mbold\x1b[0m";
+        let s = "\x1b[1mbold\x1b[m";
         assert_eq!(strip(s), "bold");
     }
 
@@ -313,7 +317,7 @@ mod tests {
             fg: Some(Color::Basic(1)),
             ..Default::default()
         };
-        assert_eq!(st.styled("x"), "\x1b[1;31mx\x1b[0m");
+        assert_eq!(st.styled("x"), "\x1b[1;31mx\x1b[m");
     }
 
     #[test]

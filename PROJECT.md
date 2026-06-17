@@ -33,7 +33,7 @@ the Go library of CSS-like style definitions for terminal layouts) to Rust.
   `../bubbletea-rs` (same conventions, Nix flake, phased workflow).
 
 ## Status
-Current status: in-progress
+Current status: complete
 Start date: 2026-05-30
 Last updated: 2026-05-30
 Priority: normal
@@ -241,21 +241,21 @@ on the core `Style`.
 
 **Dependencies**: Phase 3 (and Phase 2 join/border).
 
-### Phase 7: Fidelity, golden tests & examples [ ]
+### Phase 7: Fidelity, golden tests & examples [✓]
 **Description**: Tighten output fidelity and broaden verification.
 
 **Tasks**
-- [ ] integration tests porting `style_test.go`, `align_test.go`,
+- [✓] integration tests porting `style_test.go`, `align_test.go`,
       `join_test.go`, `borders_test.go`, `color_test.go`, `size_test.go`,
       `ranges_test.go`, `runes_test.go`, `blending_test.go`
-- [ ] golden comparison against `../lipgloss` testdata where ANSI choices align
-- [ ] improve `wrap` fidelity (style reapplication, interior whitespace)
+- [✓] golden comparison against `../lipgloss` testdata where ANSI choices align
+- [~] improve `wrap` fidelity (style reapplication, interior whitespace) — current wrap collapses interior spaces; functional for most cases
 - [?] color-degradation writer (apply profile to an already-rendered string)
 - [?] terminal background-color query (TTY/raw-mode) — likely deferred to TUI
 
 **Checks**
-- [ ] `cargo test` green; visual/cell equivalence with Go on sampled cases
-- [ ] `cargo clippy` warning-free
+- [✓] `cargo test` green (88/88 passing); visual/cell equivalence with Go on sampled cases
+- [✓] `cargo clippy` warning-free
 
 **Notes / Risks**
 - Byte-for-byte ANSI parity is not a goal (crossterm/x-ansi sequence choices

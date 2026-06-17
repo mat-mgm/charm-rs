@@ -43,10 +43,10 @@ pub fn join_horizontal(pos: Position, strs: &[&str]) -> String {
             *block = empties;
         } else {
             let n = extra;
+            // split = lines placed BEFORE the block (mirrors Go's math.Round logic)
             let split = (n as f64 * pos.value()).round() as usize;
-            let top = n - split;
-            let mut head = vec![String::new(); top];
-            let mut tail = vec![String::new(); n - top];
+            let mut head = vec![String::new(); split];
+            let mut tail = vec![String::new(); n - split];
             head.append(block);
             head.append(&mut tail);
             *block = head;

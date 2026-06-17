@@ -357,15 +357,23 @@ pub fn is_dark_color(c: Color) -> bool {
 }
 
 /// Adjusts the alpha of a color (0–1, clamped). Port of `lipgloss.Alpha`.
-/// The result is an opaque RGB approximation since [`Color`] has no alpha.
+/// Since [`Color`] has no alpha channel, alpha=0 returns [`Color::NoColor`]
+/// (fully transparent) and any other value returns the color unchanged.
 pub fn alpha(c: Color, a: f64) -> Color {
-    let (r, g, b, _) = c.rgba();
-    let _ = a.clamp(0.0, 1.0);
-    Color::Rgb(r, g, b)
+    if c == Color::NoColor {
+        return Color::NoColor;
+    }
+    if a.clamp(0.0, 1.0) == 0.0 {
+        return Color::NoColor;
+    }
+    c
 }
 
 /// Darkens a color by `percent` (0–1, clamped). Port of `lipgloss.Darken`.
 pub fn darken(c: Color, percent: f64) -> Color {
+    if c == Color::NoColor {
+        return Color::NoColor;
+    }
     let mult = 1.0 - percent.clamp(0.0, 1.0);
     let (r, g, b, _) = c.rgba();
     Color::Rgb(
@@ -377,6 +385,9 @@ pub fn darken(c: Color, percent: f64) -> Color {
 
 /// Lightens a color by `percent` (0–1, clamped). Port of `lipgloss.Lighten`.
 pub fn lighten(c: Color, percent: f64) -> Color {
+    if c == Color::NoColor {
+        return Color::NoColor;
+    }
     let add = 255.0 * percent.clamp(0.0, 1.0);
     let (r, g, b, _) = c.rgba();
     Color::Rgb(
@@ -388,6 +399,9 @@ pub fn lighten(c: Color, percent: f64) -> Color {
 
 /// Returns the complementary color (hue + 180°). Port of `lipgloss.Complementary`.
 pub fn complementary(c: Color) -> Color {
+    if c == Color::NoColor {
+        return Color::NoColor;
+    }
     let (r, g, b, _) = c.rgba();
     let (mut h, s, v) = rgb_to_hsv(r, g, b);
     h += 180.0;

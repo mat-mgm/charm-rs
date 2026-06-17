@@ -537,10 +537,68 @@ impl Style {
         (self.get_horizontal_frame_size(), self.get_vertical_frame_size())
     }
 
+    // --- individual margin/padding/border getters ----------------------------
+
+    pub fn get_margin_top(&self) -> i32    { self.margin_top.unwrap_or(0) }
+    pub fn get_margin_right(&self) -> i32  { self.margin_right.unwrap_or(0) }
+    pub fn get_margin_bottom(&self) -> i32 { self.margin_bottom.unwrap_or(0) }
+    pub fn get_margin_left(&self) -> i32   { self.margin_left.unwrap_or(0) }
+
+    pub fn get_padding_top(&self) -> i32    { self.padding_top.unwrap_or(0) }
+    pub fn get_padding_right(&self) -> i32  { self.padding_right.unwrap_or(0) }
+    pub fn get_padding_bottom(&self) -> i32 { self.padding_bottom.unwrap_or(0) }
+    pub fn get_padding_left(&self) -> i32   { self.padding_left.unwrap_or(0) }
+    pub fn get_padding_char(&self) -> char  { self.padding_char.unwrap_or(' ') }
+
+    pub fn get_border_top(&self) -> bool    { self.border_top.unwrap_or(false) }
+    pub fn get_border_right(&self) -> bool  { self.border_right.unwrap_or(false) }
+    pub fn get_border_bottom(&self) -> bool { self.border_bottom.unwrap_or(false) }
+    pub fn get_border_left(&self) -> bool   { self.border_left.unwrap_or(false) }
+
+    pub fn get_underline_spaces(&self) -> bool      { self.underline_spaces.unwrap_or(false) }
+    pub fn get_strikethrough_spaces(&self) -> bool  { self.strikethrough_spaces.unwrap_or(false) }
+    pub fn get_underline_color(&self) -> Color      { self.ul_color.unwrap_or(Color::NoColor) }
+
     // --- unset ---------------------------------------------------------------
 
     pub fn unset_bold(mut self) -> Style {
         self.bold = None;
+        self
+    }
+    pub fn unset_italic(mut self) -> Style {
+        self.italic = None;
+        self
+    }
+    pub fn unset_underline(mut self) -> Style {
+        self.underline_style = None;
+        self
+    }
+    pub fn unset_underline_spaces(mut self) -> Style {
+        self.underline_spaces = None;
+        self
+    }
+    pub fn unset_strikethrough(mut self) -> Style {
+        self.strikethrough = None;
+        self
+    }
+    pub fn unset_strikethrough_spaces(mut self) -> Style {
+        self.strikethrough_spaces = None;
+        self
+    }
+    pub fn unset_reverse(mut self) -> Style {
+        self.reverse = None;
+        self
+    }
+    pub fn unset_blink(mut self) -> Style {
+        self.blink = None;
+        self
+    }
+    pub fn unset_faint(mut self) -> Style {
+        self.faint = None;
+        self
+    }
+    pub fn unset_inline(mut self) -> Style {
+        self.inline = None;
         self
     }
     pub fn unset_foreground(mut self) -> Style {
@@ -566,6 +624,26 @@ impl Style {
         self.padding_left = None;
         self
     }
+    pub fn unset_padding_top(mut self) -> Style {
+        self.padding_top = None;
+        self
+    }
+    pub fn unset_padding_right(mut self) -> Style {
+        self.padding_right = None;
+        self
+    }
+    pub fn unset_padding_bottom(mut self) -> Style {
+        self.padding_bottom = None;
+        self
+    }
+    pub fn unset_padding_left(mut self) -> Style {
+        self.padding_left = None;
+        self
+    }
+    pub fn unset_padding_char(mut self) -> Style {
+        self.padding_char = None;
+        self
+    }
     pub fn unset_margins(mut self) -> Style {
         self.margin_top = None;
         self.margin_right = None;
@@ -573,8 +651,49 @@ impl Style {
         self.margin_left = None;
         self
     }
+    pub fn unset_margin_top(mut self) -> Style {
+        self.margin_top = None;
+        self
+    }
+    pub fn unset_margin_right(mut self) -> Style {
+        self.margin_right = None;
+        self
+    }
+    pub fn unset_margin_bottom(mut self) -> Style {
+        self.margin_bottom = None;
+        self
+    }
+    pub fn unset_margin_left(mut self) -> Style {
+        self.margin_left = None;
+        self
+    }
     pub fn unset_border_style(mut self) -> Style {
         self.border_style = None;
+        self
+    }
+    pub fn unset_border_top(mut self) -> Style {
+        self.border_top = None;
+        self
+    }
+    pub fn unset_border_right(mut self) -> Style {
+        self.border_right = None;
+        self
+    }
+    pub fn unset_border_bottom(mut self) -> Style {
+        self.border_bottom = None;
+        self
+    }
+    pub fn unset_border_left(mut self) -> Style {
+        self.border_left = None;
+        self
+    }
+    pub fn unset_tab_width(mut self) -> Style {
+        self.tab_width = None;
+        self
+    }
+    pub fn unset_hyperlink(mut self) -> Style {
+        self.link = None;
+        self.link_params = None;
         self
     }
 
@@ -1275,7 +1394,7 @@ mod tests {
     #[test]
     fn bold_foreground() {
         let s = Style::new().bold(true).foreground(Color::Basic(1));
-        assert_eq!(s.render(&["x"]), "\x1b[1;31mx\x1b[0m");
+        assert_eq!(s.render(&["x"]), "\x1b[1;31mx\x1b[m");
     }
 
     #[test]
