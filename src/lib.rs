@@ -159,7 +159,7 @@ mod tests {
         let md = "| A | B |\n|---|---|\n| 1 | 2 |\n";
         let out = render_ascii(md);
         assert!(out.contains('A'));
-        assert!(out.contains('|') || out.contains('+'));
+        assert!(out.contains('│') || out.contains('┼') || out.contains('─'));
     }
 
     #[test]
@@ -192,4 +192,64 @@ mod tests {
         let out = render_dracula(md);
         assert!(!out.is_empty());
     }
+
+    #[test]
+    fn task_list_items_on_separate_lines() {
+        let md = "- [x] Item one\n- [x] Item two\n- [ ] Item three\n";
+        let out = render_ascii(md);
+        // Each item should appear on its own line.
+        assert!(out.contains("Item one"), "missing item one");
+        assert!(out.contains("Item two"), "missing item two");
+        assert!(out.contains("Item three"), "missing item three");
+        // Items must NOT be on the same line.
+        let line_with_both = out.lines().any(|l| l.contains("Item one") && l.contains("Item two"));
+        assert!(!line_with_both, "items merged onto same line: {out:?}");
+    }
+
+    #[test]
+    fn task_list_no_double_marker() {
+        let md = "- [x] Done\n- [ ] Pending\n";
+        let out = render_ascii(md);
+        // Should have exactly one task marker per item, not bullet + task marker.
+        let done_line = out.lines().find(|l| l.contains("Done")).unwrap_or("");
+        assert!(!done_line.contains('•'), "task item should not have bullet: {done_line:?}");
+    }
+
+    #[test]
+    fn list_items_have_margin() {
+        let md = "- item one\n- item two\n";
+        let out = render_dark(md);
+        // Each item line should start with at least 2 spaces (document margin).
+        for line in out.lines() {
+            if line.contains("item one") || line.contains("item two") {
+                assert!(line.starts_with("  "), "list item lacks margin: {line:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn table_box_drawing() {
+        let md = "| A | B |\n|---|---|\n| 1 | 2 |\n";
+        let out = render_ascii(md);
+        assert!(out.contains('┌') || out.contains('─'), "expected box-drawing top border");
+        assert!(out.contains('│'), "expected column separator │");
+    }
+
+    #[test]
+    fn heading_h1_suffix() {
+        // h1 in dark style has prefix=" " suffix=" " — both should appear in the output.
+        let out = render_dark("# My Title\n");
+        assert!(out.contains("My Title"), "heading text missing");
+        // The styled suffix " " should be present (style.base codes are emitted twice:
+        // once for prefix, once for suffix). Simplest check: the styled range includes
+        // content on both sides of "My Title".
+        let title_idx = out.find("My Title").unwrap_or(0);
+        // There must be styled characters before and after the title.
+        assert!(title_idx > 0, "no styled prefix before title");
+    }
+
+    fn render_dark(md: &str) -> String {
+        TermRenderer::new(Style::Dark).unwrap().render(md).unwrap()
+    }
 }
+

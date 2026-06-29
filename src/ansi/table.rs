@@ -2,17 +2,20 @@ use pulldown_cmark::Alignment;
 use unicode_width::UnicodeWidthStr;
 use crate::style::StyleTable;
 
-/// Render collected table rows with simple ASCII borders.
-pub fn render_table(rows: Vec<Vec<String>>, alignments: &[Alignment], style: &StyleTable) -> String {
+const COL_SEP: &str = "│";
+const H_LINE: &str = "─";
+
+/// Render collected table rows with Unicode box-drawing borders.
+/// Row 0 is treated as the header; a separator is drawn after it.
+pub fn render_table(rows: Vec<Vec<String>>, alignments: &[Alignment], _style: &StyleTable) -> String {
     if rows.is_empty() {
         return String::new();
     }
 
-    let col_sep = style.column_separator.as_deref().unwrap_or("|");
-    let row_sep = style.row_separator.as_deref().unwrap_or("-");
-    let center_sep = style.center_separator.as_deref().unwrap_or("+");
-
     let ncols = rows.iter().map(|r| r.len()).max().unwrap_or(0);
+    if ncols == 0 {
+        return String::new();
+    }
 
     // Compute max column widths (visible width, ignoring ANSI).
     let mut col_widths = vec![1usize; ncols];
@@ -25,49 +28,55 @@ pub fn render_table(rows: Vec<Vec<String>>, alignments: &[Alignment], style: &St
         }
     }
 
-    let mut out = String::new();
-
-    // Header separator builder.
-    let make_sep = |widths: &[usize]| -> String {
-        let parts: Vec<String> = widths.iter().map(|w| row_sep.repeat(*w + 2)).collect();
-        format!("{center_sep}{}{center_sep}", parts.join(center_sep))
+    // Build a horizontal border line.
+    let make_border = |left: &str, mid: &str, right: &str| -> String {
+        let parts: Vec<String> = col_widths.iter()
+            .map(|w| H_LINE.repeat(w + 2))
+            .collect();
+        format!("{left}{}{right}", parts.join(mid))
     };
 
-    for (ri, row) in rows.iter().enumerate() {
-        // Top border / header separator.
-        if ri == 0 || ri == 1 {
-            out.push_str(&make_sep(&col_widths));
-            out.push('\n');
-        }
+    let top_border = make_border("┌", "┬", "┐");
+    let mid_border = make_border("├", "┼", "┤");
+    let bot_border = make_border("└", "┴", "┘");
 
-        // Row cells.
-        out.push_str(col_sep);
-        for (ci, cell) in row.iter().enumerate() {
-            let width = col_widths.get(ci).copied().unwrap_or(1);
+    // Render a single data row: "│ cell1 │ cell2 │"
+    let render_row = |row: &[String]| -> String {
+        let mut line = COL_SEP.to_string();
+        for ci in 0..ncols {
+            let cell = row.get(ci).map(|s| s.as_str()).unwrap_or("");
+            let width = col_widths[ci];
             let visible = visible_width(cell);
             let pad = width.saturating_sub(visible);
             let align = alignments.get(ci).copied().unwrap_or(Alignment::None);
             let (lpad, rpad) = match align {
-                Alignment::Center => {
-                    let l = pad / 2;
-                    let r = pad - l;
-                    (l, r)
-                }
+                Alignment::Center => { let l = pad / 2; (l, pad - l) }
                 Alignment::Right => (pad, 0),
                 _ => (0, pad),
             };
-            out.push(' ');
-            out.push_str(&" ".repeat(lpad));
-            out.push_str(cell);
-            out.push_str(&" ".repeat(rpad));
-            out.push(' ');
-            out.push_str(col_sep);
+            line.push(' ');
+            line.push_str(&" ".repeat(lpad));
+            line.push_str(cell);
+            line.push_str(&" ".repeat(rpad));
+            line.push(' ');
+            line.push_str(COL_SEP);
         }
+        line
+    };
+
+    let mut out = String::new();
+    for (ri, row) in rows.iter().enumerate() {
+        if ri == 0 {
+            out.push_str(&top_border);
+            out.push('\n');
+        } else if ri == 1 {
+            out.push_str(&mid_border);
+            out.push('\n');
+        }
+        out.push_str(&render_row(row));
         out.push('\n');
     }
-
-    // Bottom border.
-    out.push_str(&make_sep(&col_widths));
+    out.push_str(&bot_border);
     out.push('\n');
 
     out
@@ -75,8 +84,7 @@ pub fn render_table(rows: Vec<Vec<String>>, alignments: &[Alignment], style: &St
 
 /// String display width ignoring ANSI escape sequences.
 fn visible_width(s: &str) -> usize {
-    let plain = strip_ansi(s);
-    plain.width()
+    strip_ansi(s).width()
 }
 
 fn strip_ansi(s: &str) -> String {
@@ -84,7 +92,6 @@ fn strip_ansi(s: &str) -> String {
     let mut chars = s.chars().peekable();
     while let Some(c) = chars.next() {
         if c == '\x1b' {
-            // Consume until end of escape sequence (letter).
             while let Some(&nc) = chars.peek() {
                 chars.next();
                 if nc.is_ascii_alphabetic() {
