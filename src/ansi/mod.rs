@@ -22,7 +22,8 @@ impl<'a> Renderer<'a> {
         use pulldown_cmark::{Options, Parser};
         let opts = Options::ENABLE_TABLES
             | Options::ENABLE_STRIKETHROUGH
-            | Options::ENABLE_TASKLISTS;
+            | Options::ENABLE_TASKLISTS
+            | Options::ENABLE_DEFINITION_LIST;
         let parser = Parser::new_ext(input, opts);
         elements::render_events(parser, self.config, self.word_wrap)
     }

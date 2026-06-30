@@ -12,19 +12,13 @@ pub fn apply_margin(text: &str, margin: u32, indent: u32, indent_token: &str) ->
         .join("\n")
 }
 
-/// Indent all lines of `text` with `prefix`.
+/// Indent all lines of `text` with `prefix`, including empty lines.
 pub fn indent_lines(text: &str, prefix: &str) -> String {
     if prefix.is_empty() {
         return text.to_string();
     }
     text.lines()
-        .map(|l| {
-            if l.trim().is_empty() {
-                String::new()
-            } else {
-                format!("{prefix}{l}")
-            }
-        })
+        .map(|l| format!("{prefix}{l}"))
         .collect::<Vec<_>>()
         .join("\n")
 }

@@ -1,5 +1,6 @@
 use pulldown_cmark::{
-    Event, HeadingLevel, Parser, Tag, TagEnd, CodeBlockKind, Alignment,
+    Event, HeadingLevel, LinkType, Parser, Tag, TagEnd, CodeBlockKind, Alignment,
+    TagEnd::DefinitionListTitle, TagEnd::DefinitionListDefinition,
 };
 use lipgloss_rs::wrap;
 
@@ -181,8 +182,10 @@ pub fn render_events<'a>(
 
             Event::Code(code) => {
                 let s = styled(&code, &ctx.cfg.code.base);
-                let prefix = ctx.cfg.code.base.prefix.as_deref().unwrap_or("").to_string();
-                let suffix = ctx.cfg.code.base.suffix.as_deref().unwrap_or("").to_string();
+                // Normalize \u{00a0} (non-breaking space) → ' ' to match glamour Go's rendering.
+                let normalize = |s: &str| s.replace('\u{00a0}', " ");
+                let prefix = normalize(ctx.cfg.code.base.prefix.as_deref().unwrap_or(""));
+                let suffix = normalize(ctx.cfg.code.base.suffix.as_deref().unwrap_or(""));
                 let block_prefix = ctx.cfg.code.base.block_prefix.as_deref().unwrap_or("").to_string();
                 let block_suffix = ctx.cfg.code.base.block_suffix.as_deref().unwrap_or("").to_string();
                 let inline = format!("{block_prefix}{prefix}{s}{suffix}{block_suffix}");
@@ -191,7 +194,8 @@ pub fn render_events<'a>(
 
             Event::SoftBreak => {
                 if !ctx.in_code_block {
-                    ctx.current_buf().push(' ');
+                    // Preserve source line breaks as newlines (matches original glamour/goldmark).
+                    ctx.current_buf().push('\n');
                 }
             }
 
@@ -201,14 +205,27 @@ pub fn render_events<'a>(
 
             Event::Rule => {
                 let rule_style = &ctx.cfg.horizontal_rule;
-                let rule_text = rule_style.format.as_deref().unwrap_or("\n--------\n");
-                let s = styled(rule_text, rule_style);
-                ctx.blocks.last_mut().unwrap().buf.push_str(&s);
+                let raw = rule_style.format.as_deref().unwrap_or("\n--------\n");
+                // The format includes surrounding newlines; apply doc margin to the content only.
+                let content = raw.trim_matches('\n');
+                let s = styled(content, rule_style);
+                let margin = ctx.cfg.document.margin.unwrap_or(0);
+                let indented = if margin > 0 { apply_margin(&s, margin, 0, "") } else { s };
+                let buf = &mut ctx.blocks.last_mut().unwrap().buf;
+                buf.push('\n');
+                buf.push_str(&indented);
+                buf.push('\n');
             }
 
             Event::TaskListMarker(checked) => {
-                // Replace the pending bullet/number with the task marker.
-                ctx.pending_item_prefix = None;
+                // Replace the bullet marker with the task marker, but keep leading indent spaces.
+                if let Some(prefix) = ctx.pending_item_prefix.take() {
+                    // The indent is pure ASCII spaces; the bullet begins at the first non-space.
+                    let indent_end = prefix.find(|c: char| c != ' ').unwrap_or(0);
+                    if indent_end > 0 {
+                        ctx.current_buf().push_str(&prefix[..indent_end]);
+                    }
+                }
                 let task = &ctx.cfg.task;
                 let marker = if checked {
                     task.ticked.as_deref().unwrap_or("[✓] ")
@@ -227,7 +244,12 @@ pub fn render_events<'a>(
                     // Flush the pending item prefix (if not already cleared by task marker).
                     ctx.flush_item_prefix();
                 } else {
-                    if !first_block {
+                    // Only add blank-line separator when writing to the document block
+                    // (blocks.len()==1 before the para block is pushed). Inside nested
+                    // blocks (blockquotes, etc.), the separator would corrupt the parent
+                    // block's content by introducing a blank line that gets the block's
+                    // prefix (e.g. "│ ") applied to it.
+                    if !first_block && ctx.blocks.len() == 1 {
                         ctx.current_buf().push('\n');
                     }
                     first_block = false;
@@ -238,10 +260,9 @@ pub fn render_events<'a>(
 
             Event::End(TagEnd::Paragraph) => {
                 if ctx.in_list_item_para {
+                    // Paragraph inside list item: content written inline to item block.
+                    // No newline here — paragraphs concatenate (matches original glamour).
                     ctx.in_list_item_para = false;
-                    if !ctx.current_buf().ends_with('\n') {
-                        ctx.current_buf().push('\n');
-                    }
                 } else if let Some(blk) = ctx.pop_block() {
                     let width = ctx.available_width();
                     let wrapped = if width > 0 {
@@ -249,7 +270,11 @@ pub fn render_events<'a>(
                     } else {
                         blk.buf.clone()
                     };
-                    let margin = ctx.cfg.document.margin.unwrap_or(0);
+                    // Apply document margin only at document level (blocks len==1 after pop).
+                    // Paragraphs inside blockquotes must NOT get extra margin — the blockquote
+                    // block applies margin for the whole block at End(BlockQuote).
+                    let at_doc_level = ctx.blocks.len() == 1;
+                    let margin = if at_doc_level { ctx.cfg.document.margin.unwrap_or(0) } else { 0 };
                     let indented = if margin > 0 {
                         apply_margin(&wrapped, margin, 0, "")
                     } else {
@@ -261,7 +286,7 @@ pub fn render_events<'a>(
             }
 
             Event::Start(Tag::Heading { level, .. }) => {
-                if !first_block {
+                if !first_block && ctx.blocks.len() == 1 {
                     ctx.current_buf().push('\n');
                 }
                 first_block = false;
@@ -312,12 +337,30 @@ pub fn render_events<'a>(
                     let token = blk.style.indent_token.as_deref().unwrap_or("│ ");
                     let prefix = token.repeat(indent as usize);
                     let indented = indent_lines(&blk.buf, &prefix);
-                    let margin = ctx.cfg.document.margin.unwrap_or(0);
+                    // Only apply document margin at the outermost blockquote level.
+                    // Nested blockquotes must NOT get extra margin — the outer block
+                    // applies margin when it finishes.
+                    let at_doc_level = ctx.blocks.len() == 1;
+                    let margin = if at_doc_level { ctx.cfg.document.margin.unwrap_or(0) } else { 0 };
                     let with_margin = if margin > 0 {
                         apply_margin(&indented, margin, 0, "")
                     } else {
                         indented
                     };
+                    if at_doc_level {
+                        // At doc level, use first_block to add the blank-line separator.
+                        if !first_block {
+                            ctx.current_buf().push('\n');
+                        }
+                        first_block = false;
+                    } else {
+                        // Inside a parent block (nested blockquote), add separator if
+                        // parent already has content (mirrors block_prefix: "\n" cascade).
+                        let parent = ctx.current_buf();
+                        if !parent.is_empty() && !parent.ends_with("\n\n") {
+                            parent.push('\n');
+                        }
+                    }
                     ctx.current_buf().push_str(&with_margin);
                     ctx.current_buf().push('\n');
                 }
@@ -337,11 +380,18 @@ pub fn render_events<'a>(
                 ctx.in_code_block = false;
                 if let Some(blk) = ctx.pop_block() {
                     let highlighted = highlight_code(&blk.buf, &ctx.code_lang, &ctx.cfg.code_block);
-                    let margin = ctx.cfg.code_block.block.margin.unwrap_or(0);
-                    let indented = if margin > 0 {
-                        apply_margin(&highlighted, margin, 0, "")
+                    // Apply code_block's own margin, then the document margin on top.
+                    let cb_margin = ctx.cfg.code_block.block.margin.unwrap_or(0);
+                    let with_cb = if cb_margin > 0 {
+                        apply_margin(&highlighted, cb_margin, 0, "")
                     } else {
                         highlighted
+                    };
+                    let doc_margin = ctx.cfg.document.margin.unwrap_or(0);
+                    let indented = if doc_margin > 0 {
+                        apply_margin(&with_cb, doc_margin, 0, "")
+                    } else {
+                        with_cb
                     };
                     ctx.current_buf().push('\n');
                     ctx.current_buf().push_str(&indented);
@@ -434,12 +484,16 @@ pub fn render_events<'a>(
                 ctx.flush_item_prefix();
                 ctx.item_depth = ctx.item_depth.saturating_sub(1);
                 if let Some(blk) = ctx.pop_block() {
-                    // Write item content to parent WITHOUT applying margin.
-                    // The top-level list block applies margin for the entire list.
-                    ctx.current_buf().push_str(&blk.buf);
-                    if !blk.buf.ends_with('\n') {
-                        ctx.current_buf().push('\n');
-                    }
+                    // Word-wrap the item content (bullet + text) at available width.
+                    let width = ctx.available_width();
+                    let content = blk.buf.trim_end_matches('\n');
+                    let wrapped = if width > 0 && !content.is_empty() {
+                        wrap(content, width, "")
+                    } else {
+                        content.to_string()
+                    };
+                    ctx.current_buf().push_str(&wrapped);
+                    ctx.current_buf().push('\n');
                 }
             }
 
@@ -466,8 +520,16 @@ pub fn render_events<'a>(
             }
 
             // ── Links ────────────────────────────────────────────────────
-            Event::Start(Tag::Link { dest_url, .. }) => {
-                ctx.link_url = Some(dest_url.to_string());
+            Event::Start(Tag::Link { link_type, dest_url, .. }) => {
+                // pulldown-cmark strips "mailto:" from email autolinks; restore it so
+                // render_link sees the full URL and formats it as "addr mailto:addr"
+                // matching original glamour (goldmark-based) output.
+                let url = if link_type == LinkType::Email {
+                    format!("mailto:{dest_url}")
+                } else {
+                    dest_url.to_string()
+                };
+                ctx.link_url = Some(url);
                 ctx.link_text.clear();
             }
             Event::End(TagEnd::Link) => {
@@ -503,11 +565,19 @@ pub fn render_events<'a>(
             }
             Event::End(TagEnd::Table) => {
                 if let Some(tbl) = ctx.table.take() {
-                    let rendered = super::table::render_table(tbl.rows, &tbl.alignments, &ctx.cfg.table);
+                    let avail = ctx.available_width();
+                    let rendered = super::table::render_table(tbl.rows, &tbl.alignments, &ctx.cfg.table, avail);
                     let margin = ctx.cfg.document.margin.unwrap_or(0);
                     let indented = if margin > 0 { apply_margin(&rendered, margin, 0, "") } else { rendered };
+                    if !first_block && ctx.blocks.len() == 1 {
+                        ctx.current_buf().push('\n');
+                    }
+                    first_block = false;
                     ctx.current_buf().push_str(&indented);
-                    ctx.current_buf().push('\n');
+                    // Ensure there is a trailing newline so the next element gets a separator.
+                    if !ctx.current_buf().ends_with('\n') {
+                        ctx.current_buf().push('\n');
+                    }
                 }
             }
             Event::Start(Tag::TableHead) => {
@@ -550,8 +620,79 @@ pub fn render_events<'a>(
                 }
             }
 
-            // ── HTML (skip) ──────────────────────────────────────────────
-            Event::Html(_) | Event::InlineHtml(_) => {}
+            // ── HTML ──────────────────────────────────────────────────────
+            // Start/End(HtmlBlock) are structural markers — skip them.
+            Event::Start(Tag::HtmlBlock) | Event::End(TagEnd::HtmlBlock) => {}
+            Event::Html(html) => {
+                // Strip HTML tags; render text directly without blank-line separator.
+                // Go glamour renders HTML blocks as BaseElement where the inherited
+                // block_prefix "\n" is coalesced with the preceding newline, so no blank
+                // line appears. We model this by NOT updating first_block here — the next
+                // paragraph won't see it as "after a full block" and skips its separator.
+                let text = strip_html_tags(&html);
+                let text = text.trim().to_string();
+                if !text.is_empty() {
+                    let width = ctx.available_width();
+                    let wrapped = if width > 0 { wrap(&text, width, "") } else { text };
+                    let margin = ctx.cfg.document.margin.unwrap_or(0);
+                    let indented = if margin > 0 { apply_margin(&wrapped, margin, 0, "") } else { wrapped };
+                    ctx.current_buf().push_str(&indented);
+                    ctx.current_buf().push('\n');
+                    // Reset first_block so the following paragraph does NOT add a blank line
+                    // (matches Go glamour's newline coalescing behavior for HTML blocks).
+                    first_block = true;
+                }
+            }
+            Event::InlineHtml(html) => {
+                // Inline HTML: strip tags and render text content inline.
+                let text = strip_html_tags(&html);
+                ctx.current_buf().push_str(&text);
+            }
+
+            // ── Definition lists ──────────────────────────────────────────
+            Event::Start(Tag::DefinitionList) => {
+                if !first_block && ctx.blocks.len() == 1 {
+                    ctx.current_buf().push('\n');
+                }
+                first_block = false;
+                // Push a block to collect all content for margin application.
+                let style = StyleBlock { base: ctx.current_style().base.clone(), ..Default::default() };
+                ctx.push_block(style);
+            }
+            Event::End(TagEnd::DefinitionList) => {
+                if let Some(blk) = ctx.pop_block() {
+                    let margin = ctx.cfg.document.margin.unwrap_or(0);
+                    let indented = if margin > 0 {
+                        apply_margin(&blk.buf, margin, 0, "")
+                    } else {
+                        blk.buf.clone()
+                    };
+                    ctx.current_buf().push_str(&indented);
+                    if !indented.ends_with('\n') {
+                        ctx.current_buf().push('\n');
+                    }
+                    // Go glamour adds block_suffix "\n" (inherited from doc) → extra blank line.
+                    ctx.current_buf().push('\n');
+                }
+            }
+            Event::Start(Tag::DefinitionListTitle) => {}
+            Event::End(DefinitionListTitle) => {
+                // Title text was written to the definition list block — end with newline.
+                let buf = ctx.current_buf();
+                if !buf.ends_with('\n') { buf.push('\n'); }
+            }
+            Event::Start(Tag::DefinitionListDefinition) => {
+                // Emit the bullet (skip the leading "\n" from block_prefix since title
+                // already ended with "\n").
+                let block_prefix = ctx.cfg.definition_description
+                    .block_prefix.as_deref().unwrap_or(": ");
+                let bullet = block_prefix.trim_start_matches('\n');
+                ctx.current_buf().push_str(bullet);
+            }
+            Event::End(DefinitionListDefinition) => {
+                let buf = ctx.current_buf();
+                if !buf.ends_with('\n') { buf.push('\n'); }
+            }
 
             // ── FootnoteReference (skip) ─────────────────────────────────
             Event::FootnoteReference(_) => {}
@@ -575,6 +716,22 @@ pub fn render_events<'a>(
     let block_prefix = doc.style.base.block_prefix.as_deref().unwrap_or("");
     let block_suffix = doc.style.base.block_suffix.as_deref().unwrap_or("");
     Ok(format!("{block_prefix}{}{block_suffix}", doc.buf))
+}
+
+/// Strip HTML tags from `s`, returning the raw text content.
+fn strip_html_tags(s: &str) -> String {
+    let mut out = String::new();
+    let mut in_tag = false;
+    for c in s.chars() {
+        if c == '<' {
+            in_tag = true;
+        } else if c == '>' {
+            in_tag = false;
+        } else if !in_tag {
+            out.push(c);
+        }
+    }
+    out
 }
 
 fn heading_style(cfg: &StyleConfig, level: HeadingLevel) -> StyleBlock {

@@ -3,7 +3,6 @@ use super::emphasis::styled;
 use syntect::easy::HighlightLines;
 use syntect::highlighting::ThemeSet;
 use syntect::parsing::SyntaxSet;
-use syntect::util::LinesWithEndings;
 
 /// Highlight `code` with syntect if a known language is given; otherwise
 /// fall back to plain styled block.
@@ -36,25 +35,24 @@ fn try_highlight(code: &str, lang: &str) -> Option<String> {
     let theme = ts.themes.get("base16-ocean.dark")?;
 
     let mut h = HighlightLines::new(syntax, theme);
-    let mut out = String::new();
+    let mut line_outs: Vec<String> = Vec::new();
 
-    for line in LinesWithEndings::from(code) {
-        let ranges = h.highlight_line(line, &ss).ok()?;
+    // Process each source line individually (without the trailing newline), so
+    // the joined output never has a stray '\n' embedded before reset codes.
+    for line in code.trim_end_matches('\n').lines() {
+        let line_nl = format!("{line}\n"); // syntect needs the newline for grammar state
+        let ranges = h.highlight_line(&line_nl, &ss).ok()?;
+        let mut lout = String::new();
         for (style, text) in &ranges {
+            let text = text.strip_suffix('\n').unwrap_or(text);
+            if text.is_empty() {
+                continue;
+            }
             let fg = style.foreground;
-            let seq = format!("\x1b[38;2;{};{};{}m", fg.r, fg.g, fg.b);
-            out.push_str(&seq);
-            out.push_str(text);
-            out.push_str("\x1b[0m");
+            lout.push_str(&format!("\x1b[38;2;{};{};{}m{text}\x1b[0m", fg.r, fg.g, fg.b));
         }
+        line_outs.push(lout);
     }
 
-    // Strip trailing newline to keep consistent with plain_code.
-    if out.ends_with("\x1b[0m\n") || out.ends_with('\n') {
-        while out.ends_with('\n') {
-            out.pop();
-        }
-    }
-
-    Some(out)
+    Some(line_outs.join("\n"))
 }
