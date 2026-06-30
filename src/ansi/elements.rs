@@ -7,7 +7,7 @@ use lipgloss_rs::wrap;
 use crate::{Result, StyleConfig};
 use crate::style::{StyleBlock, StylePrimitive};
 use super::emphasis::styled;
-use super::link::{render_link, render_image};
+use super::link::{render_link, render_image, linkify_text};
 use super::margin::{apply_margin, indent_lines};
 use super::codeblock::highlight_code;
 
@@ -64,6 +64,8 @@ struct RenderCtx<'cfg> {
     /// True when inside a Paragraph that is directly inside a list item.
     /// We skip the paragraph block push and write inline to the item block.
     in_list_item_para: bool,
+    /// Emit OSC 8 hyperlink sequences around links.
+    hyperlinks: bool,
 }
 
 impl<'cfg> RenderCtx<'cfg> {
@@ -87,6 +89,7 @@ impl<'cfg> RenderCtx<'cfg> {
             pending_item_prefix: None,
             item_depth: 0,
             in_list_item_para: false,
+            hyperlinks: false,
         }
     }
 
@@ -118,11 +121,6 @@ impl<'cfg> RenderCtx<'cfg> {
         })
     }
 
-    fn write_styled_text(&mut self, text: &str) {
-        let style = self.effective_inline();
-        let s = styled(text, &style);
-        self.current_buf().push_str(&s);
-    }
 
     /// Available width for the current block after subtracting margins.
     fn available_width(&self) -> usize {
@@ -155,8 +153,10 @@ pub fn render_events<'a>(
     parser: Parser<'a>,
     config: &StyleConfig,
     word_wrap: usize,
+    hyperlinks: bool,
 ) -> Result<String> {
     let mut ctx = RenderCtx::new(config, word_wrap);
+    ctx.hyperlinks = hyperlinks;
 
     // Track whether the next block element is the first sibling (for spacing).
     let mut first_block = true;
@@ -176,7 +176,9 @@ pub fn render_events<'a>(
                 } else {
                     // Flush pending item prefix before the first text token.
                     ctx.flush_item_prefix();
-                    ctx.write_styled_text(&text);
+                    let cur_style = ctx.effective_inline();
+                    let linked = linkify_text(&text, &cur_style, ctx.cfg, ctx.hyperlinks);
+                    ctx.current_buf().push_str(&linked);
                 }
             }
 
@@ -535,7 +537,7 @@ pub fn render_events<'a>(
             Event::End(TagEnd::Link) => {
                 let url = ctx.link_url.take().unwrap_or_default();
                 let text = std::mem::take(&mut ctx.link_text);
-                let rendered = render_link(&text, &url, ctx.cfg);
+                let rendered = render_link(&text, &url, ctx.cfg, ctx.hyperlinks);
                 ctx.current_buf().push_str(&rendered);
             }
 

@@ -14,6 +14,7 @@ const DEFAULT_WORD_WRAP: usize = 80;
 pub struct TermRenderer {
     config: StyleConfig,
     word_wrap: usize,
+    hyperlinks: bool,
 }
 
 impl TermRenderer {
@@ -22,12 +23,13 @@ impl TermRenderer {
         Ok(Self {
             config: style.config()?,
             word_wrap: DEFAULT_WORD_WRAP,
+            hyperlinks: false,
         })
     }
 
     /// Create a renderer from a custom `StyleConfig`.
     pub fn new_with_config(config: StyleConfig) -> Self {
-        Self { config, word_wrap: DEFAULT_WORD_WRAP }
+        Self { config, word_wrap: DEFAULT_WORD_WRAP, hyperlinks: false }
     }
 
     /// Create a renderer from a JSON stylesheet string.
@@ -44,6 +46,13 @@ impl TermRenderer {
         self
     }
 
+    /// Enable or disable OSC 8 hyperlink sequences around links.
+    /// Enable when writing to a terminal; disable when writing to a file/pipe.
+    pub fn with_hyperlinks(mut self, enabled: bool) -> Self {
+        self.hyperlinks = enabled;
+        self
+    }
+
     fn effective_width(&self) -> usize {
         if self.word_wrap == 0 {
             terminal_width().unwrap_or(DEFAULT_WORD_WRAP)
@@ -55,7 +64,8 @@ impl TermRenderer {
     /// Render Markdown `input` to an ANSI-styled string.
     pub fn render(&self, input: &str) -> Result<String> {
         let width = self.effective_width();
-        let renderer = AnsiRenderer::new(&self.config, width);
+        let renderer = AnsiRenderer::new(&self.config, width)
+            .with_hyperlinks(self.hyperlinks);
         renderer.render(input)
     }
 
@@ -246,6 +256,23 @@ mod tests {
         let title_idx = out.find("My Title").unwrap_or(0);
         // There must be styled characters before and after the title.
         assert!(title_idx > 0, "no styled prefix before title");
+    }
+
+    #[test]
+    fn hyperlinks_osc8_emitted_when_enabled() {
+        let md = "A [link](https://example.com) here\n";
+        let out = TermRenderer::new(Style::Dark).unwrap()
+            .with_hyperlinks(true)
+            .render(md).unwrap();
+        assert!(out.contains("\x1b]8;;https://example.com\x07"), "OSC 8 open missing");
+        assert!(out.contains("\x1b]8;;\x07"), "OSC 8 close missing");
+    }
+
+    #[test]
+    fn hyperlinks_osc8_absent_when_disabled() {
+        let md = "A [link](https://example.com) here\n";
+        let out = render_dark(md);
+        assert!(!out.contains("\x1b]8;"), "OSC 8 should not appear when hyperlinks disabled");
     }
 
     fn render_dark(md: &str) -> String {
