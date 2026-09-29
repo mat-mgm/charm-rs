@@ -11,9 +11,9 @@ use crate::{LEFT, TOP};
 // Function-type aliases
 // ---------------------------------------------------------------------------
 
-pub type EnumFn  = Arc<dyn Fn(&[TreeNode], usize) -> String + Send + Sync>;
+pub type EnumFn = Arc<dyn Fn(&[TreeNode], usize) -> String + Send + Sync>;
 pub type IndentFn = Arc<dyn Fn(&[TreeNode], usize) -> String + Send + Sync>;
-pub type StyleFn  = Arc<dyn Fn(&[TreeNode], usize) -> Style  + Send + Sync>;
+pub type StyleFn = Arc<dyn Fn(&[TreeNode], usize) -> Style + Send + Sync>;
 
 // ---------------------------------------------------------------------------
 // TreeNode
@@ -47,7 +47,6 @@ impl TreeNode {
             TreeNode::Tree(t) => &t.children,
         }
     }
-
 }
 
 // ---------------------------------------------------------------------------
@@ -59,15 +58,15 @@ pub struct Tree {
     pub(crate) value: String,
     hidden: bool,
     offset_start: usize,
-    offset_end:   usize,
-    children:     Vec<TreeNode>,
+    offset_end: usize,
+    children: Vec<TreeNode>,
 
     /// `None` = inherit from parent (or use defaults at the root).
-    enumerator:       Option<EnumFn>,
-    indenter:         Option<IndentFn>,
+    enumerator: Option<EnumFn>,
+    indenter: Option<IndentFn>,
     enumerator_style: Option<StyleFn>,
-    indenter_style:   Option<StyleFn>,
-    item_style:       Option<StyleFn>,
+    indenter_style: Option<StyleFn>,
+    item_style: Option<StyleFn>,
     pub(crate) root_style: Style,
     width: usize,
 }
@@ -105,7 +104,11 @@ impl Tree {
 
     /// Set the start and end offset for visible children.
     pub fn offset(mut self, start: usize, end: usize) -> Self {
-        let (s, e) = if start > end { (end, start) } else { (start, end) };
+        let (s, e) = if start > end {
+            (end, start)
+        } else {
+            (start, end)
+        };
         self.offset_start = s;
         self.offset_end = e;
         self
@@ -243,13 +246,17 @@ impl Tree {
             self.visible_children(),
             self.enumerator.as_ref().unwrap_or(&default_enum),
             self.indenter.as_ref().unwrap_or(&default_indent),
-            self.enumerator_style.as_ref().unwrap_or(&default_enum_style),
-            self.indenter_style.as_ref().unwrap_or(&default_indent_style),
+            self.enumerator_style
+                .as_ref()
+                .unwrap_or(&default_enum_style),
+            self.indenter_style
+                .as_ref()
+                .unwrap_or(&default_indent_style),
             self.item_style.as_ref().unwrap_or(&default_item_style),
             &self.root_style,
             self.width,
-            true,   // root
-            "",     // parent_prefix
+            true, // root
+            "",   // parent_prefix
         )
     }
 }
@@ -290,10 +297,7 @@ fn render_node_impl(
     }
 
     // Filter out hidden children for correct "is-last" detection.
-    let children: Vec<&TreeNode> = visible_children
-        .iter()
-        .filter(|c| !c.is_hidden())
-        .collect();
+    let children: Vec<&TreeNode> = visible_children.iter().filter(|c| !c.is_hidden()).collect();
 
     let mut strs: Vec<String> = Vec::new();
 
@@ -312,8 +316,15 @@ fn render_node_impl(
     // First pass: compute max enum prefix width.
     let mut max_enum_width = 0usize;
     for (i, _) in children.iter().enumerate() {
-        let enum_str = enumerator(&children.iter().map(|n| dummy_node(n)).collect::<Vec<_>>(), i);
-        let styled = enumerator_style(&children.iter().map(|n| dummy_node(n)).collect::<Vec<_>>(), i).render(&[&enum_str]);
+        let enum_str = enumerator(
+            &children.iter().map(|n| dummy_node(n)).collect::<Vec<_>>(),
+            i,
+        );
+        let styled = enumerator_style(
+            &children.iter().map(|n| dummy_node(n)).collect::<Vec<_>>(),
+            i,
+        )
+        .render(&[&enum_str]);
         max_enum_width = max_enum_width.max(str_width(&styled));
     }
 
@@ -327,9 +338,7 @@ fn render_node_impl(
         // Since StyleFn / EnumFn receive &[TreeNode] to allow conditional styling,
         // but we only use the length and index in all predefined funcs, we use the
         // original slice (with hidden already filtered).
-        let dummy_children: Vec<TreeNode> = (0..n).map(|j| {
-            dummy_node(children[j])
-        }).collect();
+        let dummy_children: Vec<TreeNode> = (0..n).map(|j| dummy_node(children[j])).collect();
 
         let enum_str = enumerator(&dummy_children, i);
         let enum_style = enumerator_style(&dummy_children, i);
@@ -347,7 +356,11 @@ fn render_node_impl(
         let node_prefix = {
             let l = max_enum_width as i32 - str_width(&node_prefix_raw) as i32;
             if l > 0 {
-                format!("{}{}", enum_bg_style.render(&[&" ".repeat(l as usize)]), node_prefix_raw)
+                format!(
+                    "{}{}",
+                    enum_bg_style.render(&[&" ".repeat(l as usize)]),
+                    node_prefix_raw
+                )
             } else {
                 node_prefix_raw
             }
@@ -361,20 +374,26 @@ fn render_node_impl(
 
         // Grow node_prefix_multiline to match item height.
         while str_height(&item_str) > str_height(&node_prefix_multiline) {
-            node_prefix_multiline = join_vertical(LEFT, &[&node_prefix_multiline, &indent_rendered]);
+            node_prefix_multiline =
+                join_vertical(LEFT, &[&node_prefix_multiline, &indent_rendered]);
         }
         // Grow multiline_prefix to match node_prefix height.
         while str_height(&node_prefix_multiline) > str_height(&multiline_prefix) {
             multiline_prefix = join_vertical(LEFT, &[&multiline_prefix, parent_prefix]);
         }
 
-        let mut line = join_horizontal(TOP, &[&multiline_prefix, &node_prefix_multiline, &item_str]);
+        let mut line =
+            join_horizontal(TOP, &[&multiline_prefix, &node_prefix_multiline, &item_str]);
 
         // Pad to width.
         if width > 0 {
             let pad = width as i32 - str_width(&line) as i32;
             if pad > 0 {
-                line = format!("{}{}", line, child_item_style.render(&[&" ".repeat(pad as usize)]));
+                line = format!(
+                    "{}{}",
+                    line,
+                    child_item_style.render(&[&" ".repeat(pad as usize)])
+                );
             }
         }
         strs.push(line);
@@ -384,7 +403,10 @@ fn render_node_impl(
             // Inherit parent renderer for any field the child left as None.
             let child_enum = subtree.enumerator.as_ref().unwrap_or(enumerator);
             let child_indent = subtree.indenter.as_ref().unwrap_or(indenter);
-            let child_enum_style = subtree.enumerator_style.as_ref().unwrap_or(enumerator_style);
+            let child_enum_style = subtree
+                .enumerator_style
+                .as_ref()
+                .unwrap_or(enumerator_style);
             let child_indent_style = subtree.indenter_style.as_ref().unwrap_or(indenter_style);
             let child_item_style_fn = subtree.item_style.as_ref().unwrap_or(item_style);
             let child_width = subtree.width;
@@ -417,8 +439,14 @@ fn render_node_impl(
 /// Build a minimal dummy TreeNode from a reference for use in StyleFn callbacks.
 fn dummy_node(n: &TreeNode) -> TreeNode {
     match n {
-        TreeNode::Leaf { value, hidden } => TreeNode::Leaf { value: value.clone(), hidden: *hidden },
-        TreeNode::Tree(t) => TreeNode::Leaf { value: t.value.clone(), hidden: t.hidden },
+        TreeNode::Leaf { value, hidden } => TreeNode::Leaf {
+            value: value.clone(),
+            hidden: *hidden,
+        },
+        TreeNode::Tree(t) => TreeNode::Leaf {
+            value: t.value.clone(),
+            hidden: t.hidden,
+        },
     }
 }
 
@@ -464,7 +492,10 @@ pub fn root(value: impl Into<String>) -> Tree {
 
 /// Convenience: leaf node from a string.
 pub fn leaf(value: impl Into<String>) -> TreeNode {
-    TreeNode::Leaf { value: value.into(), hidden: false }
+    TreeNode::Leaf {
+        value: value.into(),
+        hidden: false,
+    }
 }
 
 /// Convenience: subtree node.
@@ -483,15 +514,13 @@ mod tests {
     fn plain_tree() -> Tree {
         Tree::new().child(vec![
             leaf("Foo"),
-            subtree(
-                Tree::new().root("Bar").child(vec![
+            subtree(Tree::new().root("Bar").child(vec![
                     leaf("Qux"),
                     subtree(
                         Tree::new().root("Quux").child(vec![leaf("Foo"), leaf("Bar")]),
                     ),
                     leaf("Quuux"),
-                ]),
-            ),
+                ])),
             leaf("Baz"),
         ])
     }
@@ -529,7 +558,11 @@ mod tests {
     fn tree_with_root() {
         let t = Tree::new().root("Root").child(vec![
             leaf("Foo"),
-            subtree(Tree::new().root("Bar").child(vec![leaf("Qux"), leaf("Quuux")])),
+            subtree(
+                Tree::new()
+                    .root("Bar")
+                    .child(vec![leaf("Qux"), leaf("Quuux")]),
+            ),
             leaf("Baz"),
         ]);
         let s = t.render();

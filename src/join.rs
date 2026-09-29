@@ -5,7 +5,11 @@ use crate::position::{Position, BOTTOM, LEFT, RIGHT, TOP};
 
 fn get_lines(s: &str) -> (Vec<String>, usize) {
     let lines: Vec<String> = s.split('\n').map(|l| l.to_string()).collect();
-    let widest = lines.iter().map(|l| ansi::string_width(l)).max().unwrap_or(0);
+    let widest = lines
+        .iter()
+        .map(|l| ansi::string_width(l))
+        .max()
+        .unwrap_or(0);
     (lines, widest)
 }
 

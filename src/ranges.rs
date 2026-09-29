@@ -30,7 +30,10 @@ pub fn style_ranges(s: &str, ranges: &[Range]) -> String {
         if rng.start > last_idx {
             buf.push_str(&ansi::cut(s, last_idx, rng.start));
         }
-        buf.push_str(&rng.style.render(&[&ansi::cut(&stripped, rng.start, rng.end)]));
+        buf.push_str(
+            &rng.style
+                .render(&[&ansi::cut(&stripped, rng.start, rng.end)]),
+        );
         last_idx = rng.end;
     }
     buf.push_str(&ansi::truncate_left(s, last_idx, ""));

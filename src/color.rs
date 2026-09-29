@@ -47,7 +47,9 @@ impl Color {
     /// - anything invalid → [`Color::NoColor`]
     pub fn parse(s: &str) -> Color {
         if let Some(hex) = s.strip_prefix('#') {
-            return parse_hex(hex).map(|(r, g, b)| Color::Rgb(r, g, b)).unwrap_or(Color::NoColor);
+            return parse_hex(hex)
+                .map(|(r, g, b)| Color::Rgb(r, g, b))
+                .unwrap_or(Color::NoColor);
         }
         match s.parse::<i64>() {
             Ok(mut i) => {
@@ -318,7 +320,10 @@ pub fn detect_profile() -> ColorProfile {
         if term.contains("truecolor") {
             return ColorProfile::TrueColor;
         }
-        if matches!(term.as_str(), "xterm" | "vt100" | "screen" | "linux" | "ansi") {
+        if matches!(
+            term.as_str(),
+            "xterm" | "vt100" | "screen" | "linux" | "ansi"
+        ) {
             return ColorProfile::Ansi;
         }
         if term.starts_with("xterm") || term.starts_with("rxvt") {
@@ -512,7 +517,11 @@ fn rgb_to_hsl(r: u8, g: u8, b: u8) -> (f64, f64, f64) {
         return (0.0, 0.0, l);
     }
     let d = max - min;
-    let s = if l > 0.5 { d / (2.0 - max - min) } else { d / (max + min) };
+    let s = if l > 0.5 {
+        d / (2.0 - max - min)
+    } else {
+        d / (max + min)
+    };
     let h = if max == r {
         ((g - b) / d + if g < b { 6.0 } else { 0.0 }) / 6.0
     } else if max == g {

@@ -2,13 +2,12 @@
 // Byte-for-byte ANSI parity is not a goal; tests assert visual/cell equivalence.
 // Tests that depend on Go-specific x/ansi sequence choices are skipped or adapted.
 
-use lipgloss_rs as lipgloss;
 use lipgloss::{
-    align_text_vertical, blend_1d, blend_2d, complementary,
-    join_horizontal, join_vertical, new_range, style_ranges, style_runes, width, height,
-    Color, Position, Style, LEFT, RIGHT, TOP, BOTTOM, CENTER,
-    darken, lighten, alpha,
+    align_text_vertical, alpha, blend_1d, blend_2d, complementary, darken, height, join_horizontal,
+    join_vertical, lighten, new_range, style_ranges, style_runes, width, Color, Position, Style,
+    BOTTOM, CENTER, LEFT, RIGHT, TOP,
 };
+use lipgloss_rs as lipgloss;
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -37,33 +36,63 @@ fn color_rgb(c: Color) -> Option<(u8, u8, u8)> {
 fn align_text_vertical_top() {
     assert_eq!(align_text_vertical("Foo", TOP, 2), "Foo\n");
     assert_eq!(align_text_vertical("Foo\nBar", TOP, 5), "Foo\nBar\n\n\n");
-    assert_eq!(align_text_vertical("Foo\nBar\nBaz", TOP, 3), "Foo\nBar\nBaz");
+    assert_eq!(
+        align_text_vertical("Foo\nBar\nBaz", TOP, 3),
+        "Foo\nBar\nBaz"
+    );
 }
 
 #[test]
 fn align_text_vertical_center() {
     assert_eq!(align_text_vertical("Foo", CENTER, 5), "\n\nFoo\n\n");
     assert_eq!(align_text_vertical("Foo\nBar", CENTER, 5), "\nFoo\nBar\n\n");
-    assert_eq!(align_text_vertical("Foo\nBar\nBaz", CENTER, 5), "\nFoo\nBar\nBaz\n");
-    assert_eq!(align_text_vertical("Foo\nBar\nBaz", CENTER, 3), "Foo\nBar\nBaz");
-    assert_eq!(align_text_vertical("Foo\nBar\nBaz", CENTER, 9), "\n\n\nFoo\nBar\nBaz\n\n\n");
-    assert_eq!(align_text_vertical("Foo\nBar\nBaz", CENTER, 10), "\n\n\nFoo\nBar\nBaz\n\n\n\n");
+    assert_eq!(
+        align_text_vertical("Foo\nBar\nBaz", CENTER, 5),
+        "\nFoo\nBar\nBaz\n"
+    );
+    assert_eq!(
+        align_text_vertical("Foo\nBar\nBaz", CENTER, 3),
+        "Foo\nBar\nBaz"
+    );
+    assert_eq!(
+        align_text_vertical("Foo\nBar\nBaz", CENTER, 9),
+        "\n\n\nFoo\nBar\nBaz\n\n\n"
+    );
+    assert_eq!(
+        align_text_vertical("Foo\nBar\nBaz", CENTER, 10),
+        "\n\n\nFoo\nBar\nBaz\n\n\n\n"
+    );
 }
 
 #[test]
 fn align_text_vertical_bottom() {
     assert_eq!(align_text_vertical("Foo", BOTTOM, 5), "\n\n\n\nFoo");
     assert_eq!(align_text_vertical("Foo\nBar", BOTTOM, 5), "\n\n\nFoo\nBar");
-    assert_eq!(align_text_vertical("Foo\nBar\nBaz", BOTTOM, 5), "\n\nFoo\nBar\nBaz");
-    assert_eq!(align_text_vertical("Foo\nBar\nBaz", BOTTOM, 3), "Foo\nBar\nBaz");
+    assert_eq!(
+        align_text_vertical("Foo\nBar\nBaz", BOTTOM, 5),
+        "\n\nFoo\nBar\nBaz"
+    );
+    assert_eq!(
+        align_text_vertical("Foo\nBar\nBaz", BOTTOM, 3),
+        "Foo\nBar\nBaz"
+    );
 }
 
 #[test]
 fn align_text_vertical_no_overflow() {
     // Content already fills height: no padding added.
-    assert_eq!(align_text_vertical("Foo\n\n\n\nBar", BOTTOM, 5), "Foo\n\n\n\nBar");
-    assert_eq!(align_text_vertical("Foo\n\n\n\nBar", CENTER, 5), "Foo\n\n\n\nBar");
-    assert_eq!(align_text_vertical("Foo\n\n\n\nBar", TOP, 5), "Foo\n\n\n\nBar");
+    assert_eq!(
+        align_text_vertical("Foo\n\n\n\nBar", BOTTOM, 5),
+        "Foo\n\n\n\nBar"
+    );
+    assert_eq!(
+        align_text_vertical("Foo\n\n\n\nBar", CENTER, 5),
+        "Foo\n\n\n\nBar"
+    );
+    assert_eq!(
+        align_text_vertical("Foo\n\n\n\nBar", TOP, 5),
+        "Foo\n\n\n\nBar"
+    );
 }
 
 // ---------------------------------------------------------------------------
@@ -92,12 +121,18 @@ fn join_horizontal_top() {
 
 #[test]
 fn join_horizontal_bottom() {
-    assert_eq!(join_horizontal(BOTTOM, &["A", "B\nB\nB\nB"]), " B\n B\n B\nAB");
+    assert_eq!(
+        join_horizontal(BOTTOM, &["A", "B\nB\nB\nB"]),
+        " B\n B\n B\nAB"
+    );
 }
 
 #[test]
 fn join_horizontal_quarter() {
-    assert_eq!(join_horizontal(Position(0.25), &["A", "B\nB\nB\nB"]), " B\nAB\n B\n B");
+    assert_eq!(
+        join_horizontal(Position(0.25), &["A", "B\nB\nB\nB"]),
+        " B\nAB\n B\n B"
+    );
 }
 
 // ---------------------------------------------------------------------------
@@ -268,7 +303,11 @@ fn blend_1d_2colors_10steps_endpoints() {
 
 #[test]
 fn blend_1d_3colors_4steps() {
-    let stops = vec![Color::Rgb(255, 0, 0), Color::Rgb(0, 255, 0), Color::Rgb(0, 0, 255)];
+    let stops = vec![
+        Color::Rgb(255, 0, 0),
+        Color::Rgb(0, 255, 0),
+        Color::Rgb(0, 0, 255),
+    ];
     let out = blend_1d(4, &stops);
     assert_eq!(out.len(), 4);
     assert!(color_matches(out[0], 255, 0, 0));
@@ -399,7 +438,10 @@ fn style_value_empty_margin_left() {
 // style_test.go: TestCustomPaddingChar
 #[test]
 fn custom_padding_char() {
-    let s = Style::new().padding_left(3).padding_right(3).padding_char('x');
+    let s = Style::new()
+        .padding_left(3)
+        .padding_right(3)
+        .padding_char('x');
     assert_eq!(s.render(&["TEST"]), "xxxTESTxxx");
 }
 
@@ -473,7 +515,9 @@ fn style_render_faint() {
 
 #[test]
 fn style_render_foreground_rgb() {
-    let s = Style::new().foreground(Color::parse("#5A56E0")).render(&["hello"]);
+    let s = Style::new()
+        .foreground(Color::parse("#5A56E0"))
+        .render(&["hello"]);
     assert_eq!(s, "\x1b[38;2;90;86;224mhello\x1b[m");
 }
 
@@ -485,8 +529,14 @@ fn style_inherit_attributes() {
         .italic(true)
         .foreground(Color::parse("#ffffff"))
         .background(Color::parse("#111111"))
-        .margin_top(1).margin_bottom(1).margin_left(1).margin_right(1)
-        .padding_top(1).padding_bottom(1).padding_left(1).padding_right(1);
+        .margin_top(1)
+        .margin_bottom(1)
+        .margin_left(1)
+        .margin_right(1)
+        .padding_top(1)
+        .padding_bottom(1)
+        .padding_left(1)
+        .padding_right(1);
 
     let child = Style::new().inherit(&parent);
 
@@ -507,8 +557,14 @@ fn style_copy() {
         .italic(true)
         .foreground(Color::parse("#ffffff"))
         .background(Color::parse("#111111"))
-        .margin_top(1).margin_right(1).margin_bottom(1).margin_left(1)
-        .padding_top(1).padding_right(1).padding_bottom(1).padding_left(1)
+        .margin_top(1)
+        .margin_right(1)
+        .margin_bottom(1)
+        .margin_left(1)
+        .padding_top(1)
+        .padding_right(1)
+        .padding_bottom(1)
+        .padding_left(1)
         .tab_width(2);
 
     let copy = s.clone();
@@ -549,7 +605,11 @@ fn style_unset_foreground() {
 
 #[test]
 fn style_unset_margin() {
-    let s = Style::new().margin_top(1).margin_right(2).margin_bottom(3).margin_left(4);
+    let s = Style::new()
+        .margin_top(1)
+        .margin_right(2)
+        .margin_bottom(3)
+        .margin_left(4);
     assert_eq!(s.get_margin_top(), 1);
     let s = s.unset_margin_top();
     assert_eq!(s.get_margin_top(), 0);
@@ -560,7 +620,12 @@ fn style_unset_margin() {
 
 #[test]
 fn style_unset_padding() {
-    let s = Style::new().padding_top(1).padding_right(2).padding_bottom(3).padding_left(4).padding_char('x');
+    let s = Style::new()
+        .padding_top(1)
+        .padding_right(2)
+        .padding_bottom(3)
+        .padding_left(4)
+        .padding_char('x');
     assert_eq!(s.get_padding_top(), 1);
     let s = s.unset_padding_top();
     assert_eq!(s.get_padding_top(), 0);
@@ -574,7 +639,10 @@ fn style_unset_padding() {
 fn style_width_with_borders() {
     use lipgloss::border::normal_border;
     let content = "The quick brown fox jumps over the lazy dog.";
-    let style = Style::new().padding_left(2).padding_right(2).border(normal_border(), &[true]);
+    let style = Style::new()
+        .padding_left(2)
+        .padding_right(2)
+        .border(normal_border(), &[true]);
     let content_width = 40 - style.get_horizontal_frame_size();
     let rendered = style.clone().width(content_width).render(&[content]);
     assert_eq!(width(&rendered), content_width as usize);
@@ -593,7 +661,11 @@ fn style_width_no_borders() {
 fn style_height_with_borders() {
     use lipgloss::border::normal_border;
     let content = "The quick brown fox. ".repeat(15);
-    let style = Style::new().width(80).padding_left(2).padding_right(2).border(normal_border(), &[true]);
+    let style = Style::new()
+        .width(80)
+        .padding_left(2)
+        .padding_right(2)
+        .border(normal_border(), &[true]);
     let content_height = 10 - style.get_vertical_frame_size();
     let rendered = style.clone().height(content_height).render(&[&content]);
     assert_eq!(height(&rendered), content_height as usize);
@@ -606,7 +678,10 @@ fn style_hyperlink_basic() {
         .hyperlink("https://example.com", &[])
         .set_string(&["https://example.com"])
         .render(&[]);
-    assert_eq!(s, "\x1b]8;;https://example.com\x07https://example.com\x1b]8;;\x07");
+    assert_eq!(
+        s,
+        "\x1b]8;;https://example.com\x07https://example.com\x1b]8;;\x07"
+    );
 }
 
 #[test]
@@ -615,7 +690,10 @@ fn style_hyperlink_with_id() {
         .hyperlink("https://example.com", &["id=123"])
         .set_string(&["example"])
         .render(&[]);
-    assert_eq!(s, "\x1b]8;id=123;https://example.com\x07example\x1b]8;;\x07");
+    assert_eq!(
+        s,
+        "\x1b]8;id=123;https://example.com\x07example\x1b]8;;\x07"
+    );
 }
 
 #[test]
@@ -626,7 +704,10 @@ fn style_hyperlink_with_style() {
         .bold(true)
         .foreground(Color::parse("234"))
         .render(&[]);
-    assert_eq!(s, "\x1b]8;id=123;https://example.com\x07\x1b[1;38;5;234mexample\x1b[m\x1b]8;;\x07");
+    assert_eq!(
+        s,
+        "\x1b]8;id=123;https://example.com\x07\x1b[1;38;5;234mexample\x1b[m\x1b]8;;\x07"
+    );
 }
 
 // ---------------------------------------------------------------------------
@@ -704,7 +785,10 @@ fn style_ranges_wide_chars() {
         new_range(11, 50, Style::new().bold(true)),
     ];
     let result = style_ranges("Hello 你好 世界", &ranges);
-    assert_eq!(result, "\x1b[1mHello\x1b[m \x1b[3m你好\x1b[m \x1b[1m世界\x1b[m");
+    assert_eq!(
+        result,
+        "\x1b[1mHello\x1b[m \x1b[3m你好\x1b[m \x1b[1m世界\x1b[m"
+    );
 }
 
 // ---------------------------------------------------------------------------

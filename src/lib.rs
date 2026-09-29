@@ -44,12 +44,12 @@ pub mod wrap;
 
 // --- Flat re-exports mirroring the `lipgloss.X` Go API ----------------------
 
+pub use align::{align_text_horizontal, align_text_vertical};
 pub use ansi::Underline;
 pub use color::{
     alpha, blend_1d, blend_2d, complementary, complete, darken, detect_profile, is_dark_color,
     light_dark, lighten, Color, ColorProfile,
 };
-pub use align::{align_text_horizontal, align_text_vertical};
 pub use join::{join_horizontal, join_vertical};
 pub use position::{
     place, place_horizontal, place_vertical, Position, BOTTOM, CENTER, LEFT, RIGHT, TOP,

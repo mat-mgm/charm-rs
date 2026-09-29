@@ -18,7 +18,11 @@ pub struct Cell {
 
 impl Default for Cell {
     fn default() -> Self {
-        Cell { grapheme: " ".to_string(), width: 1, sgr: String::new() }
+        Cell {
+            grapheme: " ".to_string(),
+            width: 1,
+            sgr: String::new(),
+        }
     }
 }
 
@@ -47,7 +51,11 @@ impl ScreenBuffer {
         for _ in 0..cap {
             cells.push(Cell::default());
         }
-        ScreenBuffer { width, height, cells }
+        ScreenBuffer {
+            width,
+            height,
+            cells,
+        }
     }
 
     /// Reset all cells to default (space, no style).
@@ -303,7 +311,15 @@ fn parse_escape<'a>(s: &'a str, bytes: &[u8], i: usize) -> (usize, Token<'a>) {
 }
 
 fn utf8_char_len(b: u8) -> usize {
-    if b < 0x80 { 1 } else if b < 0xE0 { 2 } else if b < 0xF0 { 3 } else { 4 }
+    if b < 0x80 {
+        1
+    } else if b < 0xE0 {
+        2
+    } else if b < 0xF0 {
+        3
+    } else {
+        4
+    }
 }
 
 // ---------------------------------------------------------------------------

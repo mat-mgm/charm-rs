@@ -49,7 +49,10 @@ fn edge_width(parts: &[&str]) -> i32 {
 
 /// Maximum grapheme display width within `s`. Port of `maxRuneWidth`.
 pub fn max_rune_width(s: &str) -> i32 {
-    s.graphemes(true).map(|g| UnicodeWidthStr::width(g) as i32).max().unwrap_or(0)
+    s.graphemes(true)
+        .map(|g| UnicodeWidthStr::width(g) as i32)
+        .max()
+        .unwrap_or(0)
 }
 
 fn b(s: &str) -> String {
@@ -84,14 +87,134 @@ pub fn no_border() -> Border {
     Border::default()
 }
 
-border_preset!(normal_border, "─", "─", "│", "│", "┌", "┐", "└", "┘", "├", "┤", "┼", "┬", "┴");
-border_preset!(rounded_border, "─", "─", "│", "│", "╭", "╮", "╰", "╯", "├", "┤", "┼", "┬", "┴");
-border_preset!(block_border, "█", "█", "█", "█", "█", "█", "█", "█", "█", "█", "█", "█", "█");
-border_preset!(thick_border, "━", "━", "┃", "┃", "┏", "┓", "┗", "┛", "┣", "┫", "╋", "┳", "┻");
-border_preset!(double_border, "═", "═", "║", "║", "╔", "╗", "╚", "╝", "╠", "╣", "╬", "╦", "╩");
-border_preset!(hidden_border, " ", " ", " ", " ", " ", " ", " ", " ", " ", " ", " ", " ", " ");
-border_preset!(markdown_border, "-", "-", "|", "|", "|", "|", "|", "|", "|", "|", "|", "|", "|");
-border_preset!(ascii_border, "-", "-", "|", "|", "+", "+", "+", "+", "+", "+", "+", "+", "+");
+border_preset!(
+    normal_border,
+    "─",
+    "─",
+    "│",
+    "│",
+    "┌",
+    "┐",
+    "└",
+    "┘",
+    "├",
+    "┤",
+    "┼",
+    "┬",
+    "┴"
+);
+border_preset!(
+    rounded_border,
+    "─",
+    "─",
+    "│",
+    "│",
+    "╭",
+    "╮",
+    "╰",
+    "╯",
+    "├",
+    "┤",
+    "┼",
+    "┬",
+    "┴"
+);
+border_preset!(
+    block_border,
+    "█",
+    "█",
+    "█",
+    "█",
+    "█",
+    "█",
+    "█",
+    "█",
+    "█",
+    "█",
+    "█",
+    "█",
+    "█"
+);
+border_preset!(
+    thick_border,
+    "━",
+    "━",
+    "┃",
+    "┃",
+    "┏",
+    "┓",
+    "┗",
+    "┛",
+    "┣",
+    "┫",
+    "╋",
+    "┳",
+    "┻"
+);
+border_preset!(
+    double_border,
+    "═",
+    "═",
+    "║",
+    "║",
+    "╔",
+    "╗",
+    "╚",
+    "╝",
+    "╠",
+    "╣",
+    "╬",
+    "╦",
+    "╩"
+);
+border_preset!(
+    hidden_border,
+    " ",
+    " ",
+    " ",
+    " ",
+    " ",
+    " ",
+    " ",
+    " ",
+    " ",
+    " ",
+    " ",
+    " ",
+    " "
+);
+border_preset!(
+    markdown_border,
+    "-",
+    "-",
+    "|",
+    "|",
+    "|",
+    "|",
+    "|",
+    "|",
+    "|",
+    "|",
+    "|",
+    "|",
+    "|"
+);
+border_preset!(
+    ascii_border,
+    "-",
+    "-",
+    "|",
+    "|",
+    "+",
+    "+",
+    "+",
+    "+",
+    "+",
+    "+",
+    "+",
+    "+",
+    "+"
+);
 
 /// Half-block border that sits outside the frame.
 pub fn outer_half_block_border() -> Border {

@@ -526,7 +526,9 @@ impl Style {
     /// Sum of horizontal margins, padding, and border widths. Port of
     /// `GetHorizontalFrameSize`.
     pub fn get_horizontal_frame_size(&self) -> i32 {
-        self.get_horizontal_margins() + self.get_horizontal_padding() + self.horizontal_border_size()
+        self.get_horizontal_margins()
+            + self.get_horizontal_padding()
+            + self.horizontal_border_size()
     }
     /// Sum of vertical margins, padding, and border widths.
     pub fn get_vertical_frame_size(&self) -> i32 {
@@ -534,30 +536,65 @@ impl Style {
     }
     /// Both frame sizes. Port of `GetFrameSize`.
     pub fn get_frame_size(&self) -> (i32, i32) {
-        (self.get_horizontal_frame_size(), self.get_vertical_frame_size())
+        (
+            self.get_horizontal_frame_size(),
+            self.get_vertical_frame_size(),
+        )
     }
 
     // --- individual margin/padding/border getters ----------------------------
 
-    pub fn get_margin_top(&self) -> i32    { self.margin_top.unwrap_or(0) }
-    pub fn get_margin_right(&self) -> i32  { self.margin_right.unwrap_or(0) }
-    pub fn get_margin_bottom(&self) -> i32 { self.margin_bottom.unwrap_or(0) }
-    pub fn get_margin_left(&self) -> i32   { self.margin_left.unwrap_or(0) }
+    pub fn get_margin_top(&self) -> i32 {
+        self.margin_top.unwrap_or(0)
+    }
+    pub fn get_margin_right(&self) -> i32 {
+        self.margin_right.unwrap_or(0)
+    }
+    pub fn get_margin_bottom(&self) -> i32 {
+        self.margin_bottom.unwrap_or(0)
+    }
+    pub fn get_margin_left(&self) -> i32 {
+        self.margin_left.unwrap_or(0)
+    }
 
-    pub fn get_padding_top(&self) -> i32    { self.padding_top.unwrap_or(0) }
-    pub fn get_padding_right(&self) -> i32  { self.padding_right.unwrap_or(0) }
-    pub fn get_padding_bottom(&self) -> i32 { self.padding_bottom.unwrap_or(0) }
-    pub fn get_padding_left(&self) -> i32   { self.padding_left.unwrap_or(0) }
-    pub fn get_padding_char(&self) -> char  { self.padding_char.unwrap_or(' ') }
+    pub fn get_padding_top(&self) -> i32 {
+        self.padding_top.unwrap_or(0)
+    }
+    pub fn get_padding_right(&self) -> i32 {
+        self.padding_right.unwrap_or(0)
+    }
+    pub fn get_padding_bottom(&self) -> i32 {
+        self.padding_bottom.unwrap_or(0)
+    }
+    pub fn get_padding_left(&self) -> i32 {
+        self.padding_left.unwrap_or(0)
+    }
+    pub fn get_padding_char(&self) -> char {
+        self.padding_char.unwrap_or(' ')
+    }
 
-    pub fn get_border_top(&self) -> bool    { self.border_top.unwrap_or(false) }
-    pub fn get_border_right(&self) -> bool  { self.border_right.unwrap_or(false) }
-    pub fn get_border_bottom(&self) -> bool { self.border_bottom.unwrap_or(false) }
-    pub fn get_border_left(&self) -> bool   { self.border_left.unwrap_or(false) }
+    pub fn get_border_top(&self) -> bool {
+        self.border_top.unwrap_or(false)
+    }
+    pub fn get_border_right(&self) -> bool {
+        self.border_right.unwrap_or(false)
+    }
+    pub fn get_border_bottom(&self) -> bool {
+        self.border_bottom.unwrap_or(false)
+    }
+    pub fn get_border_left(&self) -> bool {
+        self.border_left.unwrap_or(false)
+    }
 
-    pub fn get_underline_spaces(&self) -> bool      { self.underline_spaces.unwrap_or(false) }
-    pub fn get_strikethrough_spaces(&self) -> bool  { self.strikethrough_spaces.unwrap_or(false) }
-    pub fn get_underline_color(&self) -> Color      { self.ul_color.unwrap_or(Color::NoColor) }
+    pub fn get_underline_spaces(&self) -> bool {
+        self.underline_spaces.unwrap_or(false)
+    }
+    pub fn get_strikethrough_spaces(&self) -> bool {
+        self.strikethrough_spaces.unwrap_or(false)
+    }
+    pub fn get_underline_color(&self) -> Color {
+        self.ul_color.unwrap_or(Color::NoColor)
+    }
 
     // --- unset ---------------------------------------------------------------
 
@@ -761,8 +798,8 @@ impl Style {
     // --- border sizing -------------------------------------------------------
 
     fn is_border_style_set_without_sides(&self) -> bool {
-        let set_border = self.border_style.is_some()
-            && self.border_style.as_ref() != Some(&border::no_border());
+        let set_border =
+            self.border_style.is_some() && self.border_style.as_ref() != Some(&border::no_border());
         let sides_set = self.border_top.is_some()
             || self.border_right.is_some()
             || self.border_bottom.is_some()
@@ -918,7 +955,8 @@ impl Style {
         let strikethrough_spaces = self.strikethrough_spaces.unwrap_or(strikethrough);
 
         let style_whitespace = reverse;
-        let use_space_styler = underline || underline_spaces || strikethrough || strikethrough_spaces;
+        let use_space_styler =
+            underline || underline_spaces || strikethrough || strikethrough_spaces;
 
         // Core text styler.
         let mut te = Sgr::default();
@@ -1099,7 +1137,9 @@ impl Style {
         let (_, width) = get_lines(&str);
         let spaces = " ".repeat(width);
         if top_margin > 0 {
-            let block = (0..top_margin).map(|_| format!("{}\n", spaces)).collect::<String>();
+            let block = (0..top_margin)
+                .map(|_| format!("{}\n", spaces))
+                .collect::<String>();
             let styled = match style_opt {
                 Some(st) => st.styled(&block),
                 None => block,
@@ -1107,7 +1147,9 @@ impl Style {
             str = format!("{}{}", styled, str);
         }
         if bottom_margin > 0 {
-            let block = (0..bottom_margin).map(|_| format!("\n{}", spaces)).collect::<String>();
+            let block = (0..bottom_margin)
+                .map(|_| format!("\n{}", spaces))
+                .collect::<String>();
             let styled = match style_opt {
                 Some(st) => st.styled(&block),
                 None => block,
@@ -1198,14 +1240,17 @@ impl Style {
         let bottom_bg = self.border_bottom_bg.unwrap_or(Color::NoColor);
         let left_bg = self.border_left_bg.unwrap_or(Color::NoColor);
 
-        let blend = self.border_blend_fg.as_ref().filter(|c| !c.is_empty()).map(|colors| {
-            self.compute_border_blend(width as i32, lines.len() as i32, colors)
-        });
+        let blend = self
+            .border_blend_fg
+            .as_ref()
+            .filter(|c| !c.is_empty())
+            .map(|colors| self.compute_border_blend(width as i32, lines.len() as i32, colors));
 
         let mut out = String::new();
 
         if has_top {
-            let top = border::render_horizontal_edge(&bd.top_left, &bd.top, &bd.top_right, width as i32);
+            let top =
+                border::render_horizontal_edge(&bd.top_left, &bd.top, &bd.top_right, width as i32);
             if let Some(bl) = &blend {
                 out.push_str(&style_border_blend(&top, &bl.top, top_bg));
             } else {
@@ -1255,7 +1300,12 @@ impl Style {
         }
 
         if has_bottom {
-            let bottom = border::render_horizontal_edge(&bd.bottom_left, &bd.bottom, &bd.bottom_right, width as i32);
+            let bottom = border::render_horizontal_edge(
+                &bd.bottom_left,
+                &bd.bottom,
+                &bd.bottom_right,
+                width as i32,
+            );
             out.push('\n');
             if let Some(bl) = &blend {
                 out.push_str(&style_border_blend(&bottom, &bl.bottom, bottom_bg));
@@ -1298,7 +1348,12 @@ impl Style {
         bottom.reverse();
         left.reverse();
 
-        BorderBlend { top, right, bottom, left }
+        BorderBlend {
+            top,
+            right,
+            bottom,
+            left,
+        }
     }
 }
 
@@ -1346,7 +1401,11 @@ fn style_border_blend(border: &str, fg: &[Color], bg: Color) -> String {
 fn get_lines(s: &str) -> (Vec<String>, usize) {
     let s = s.replace('\t', "    ").replace("\r\n", "\n");
     let lines: Vec<String> = s.split('\n').map(|l| l.to_string()).collect();
-    let widest = lines.iter().map(|l| ansi::string_width(l)).max().unwrap_or(0);
+    let widest = lines
+        .iter()
+        .map(|l| ansi::string_width(l))
+        .max()
+        .unwrap_or(0);
     (lines, widest)
 }
 
@@ -1405,7 +1464,9 @@ mod tests {
 
     #[test]
     fn border_adds_frame() {
-        let s = Style::new().border(border::normal_border(), &[]).render(&["hi"]);
+        let s = Style::new()
+            .border(border::normal_border(), &[])
+            .render(&["hi"]);
         let lines: Vec<&str> = s.split('\n').collect();
         assert_eq!(lines.len(), 3);
         assert!(lines[0].starts_with('┌'));
@@ -1413,7 +1474,9 @@ mod tests {
 
     #[test]
     fn frame_size() {
-        let s = Style::new().padding(&[1, 2]).border(border::normal_border(), &[]);
+        let s = Style::new()
+            .padding(&[1, 2])
+            .border(border::normal_border(), &[]);
         assert_eq!(s.get_horizontal_frame_size(), 2 * 2 + 2);
     }
 }

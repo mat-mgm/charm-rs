@@ -121,10 +121,7 @@ impl Sgr {
 /// measuring wide runes (CJK, emoji) appropriately. Port of `ansi.StringWidth`.
 pub fn string_width(s: &str) -> usize {
     let stripped = strip(s);
-    stripped
-        .graphemes(true)
-        .map(UnicodeWidthStr::width)
-        .sum()
+    stripped.graphemes(true).map(UnicodeWidthStr::width).sum()
 }
 
 /// Removes ANSI escape sequences (CSI, OSC, and lone ESC-prefixed) from `s`.

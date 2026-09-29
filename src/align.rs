@@ -2,11 +2,15 @@
 //! `align.go`.
 
 use crate::ansi::{self, Sgr};
-use crate::position::{Position, CENTER, RIGHT, TOP, BOTTOM};
+use crate::position::{Position, BOTTOM, CENTER, RIGHT, TOP};
 
 fn get_lines(s: &str) -> (Vec<&str>, usize) {
     let lines: Vec<&str> = s.split('\n').collect();
-    let widest = lines.iter().map(|l| ansi::string_width(l)).max().unwrap_or(0);
+    let widest = lines
+        .iter()
+        .map(|l| ansi::string_width(l))
+        .max()
+        .unwrap_or(0);
     (lines, widest)
 }
 

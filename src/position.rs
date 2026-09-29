@@ -23,14 +23,30 @@ pub const RIGHT: Position = Position(1.0);
 
 fn get_lines(s: &str) -> (Vec<&str>, usize) {
     let lines: Vec<&str> = s.split('\n').collect();
-    let widest = lines.iter().map(|l| ansi::string_width(l)).max().unwrap_or(0);
+    let widest = lines
+        .iter()
+        .map(|l| ansi::string_width(l))
+        .max()
+        .unwrap_or(0);
     (lines, widest)
 }
 
 /// Places a block in a box of the given size with the given alignment.
 /// Port of `lipgloss.Place`.
-pub fn place(width: i32, height: i32, h_pos: Position, v_pos: Position, s: &str, opts: &[WhitespaceOption]) -> String {
-    place_vertical(height, v_pos, &place_horizontal(width, h_pos, s, opts), opts)
+pub fn place(
+    width: i32,
+    height: i32,
+    h_pos: Position,
+    v_pos: Position,
+    s: &str,
+    opts: &[WhitespaceOption],
+) -> String {
+    place_vertical(
+        height,
+        v_pos,
+        &place_horizontal(width, h_pos, s, opts),
+        opts,
+    )
 }
 
 /// Places a block horizontally in an unstyled block of the given width.

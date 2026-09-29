@@ -12,7 +12,9 @@ pub struct Canvas {
 impl Canvas {
     /// Create a blank canvas of the given size.
     pub fn new(width: usize, height: usize) -> Self {
-        Canvas { buf: ScreenBuffer::new(width, height) }
+        Canvas {
+            buf: ScreenBuffer::new(width, height),
+        }
     }
 
     /// Resize the canvas, discarding existing content.
@@ -25,8 +27,12 @@ impl Canvas {
         self.buf.clear();
     }
 
-    pub fn width(&self) -> usize  { self.buf.width }
-    pub fn height(&self) -> usize { self.buf.height }
+    pub fn width(&self) -> usize {
+        self.buf.width
+    }
+    pub fn height(&self) -> usize {
+        self.buf.height
+    }
 
     /// Draw all layers from the compositor onto this canvas in z-index order.
     ///
@@ -59,7 +65,12 @@ impl Canvas {
     }
 }
 
-fn collect<'a>(layer: &'a crate::layer::Layer, px: i32, py: i32, out: &mut Vec<(i32, i32, i32, &'a str)>) {
+fn collect<'a>(
+    layer: &'a crate::layer::Layer,
+    px: i32,
+    py: i32,
+    out: &mut Vec<(i32, i32, i32, &'a str)>,
+) {
     let ax = layer.get_x() + px;
     let ay = layer.get_y() + py;
     out.push((layer.get_z(), ax, ay, layer.get_content()));

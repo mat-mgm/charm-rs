@@ -11,10 +11,7 @@ fn main() {
     ];
 
     for (name, b) in presets {
-        let s = Style::new()
-            .border(b, &[])
-            .padding(&[0, 1])
-            .render(&[name]);
+        let s = Style::new().border(b, &[]).padding(&[0, 1]).render(&[name]);
         println!("{}\n", s);
     }
 

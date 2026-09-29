@@ -17,7 +17,12 @@ pub struct Bounds {
 
 impl Bounds {
     pub fn new(min_x: i32, min_y: i32, max_x: i32, max_y: i32) -> Self {
-        Bounds { min_x, min_y, max_x, max_y }
+        Bounds {
+            min_x,
+            min_y,
+            max_x,
+            max_y,
+        }
     }
 
     pub fn width(&self) -> i32 {
@@ -123,14 +128,30 @@ impl Layer {
         self
     }
 
-    pub fn get_id(&self) -> &str { &self.id }
-    pub fn get_x(&self) -> i32  { self.x }
-    pub fn get_y(&self) -> i32  { self.y }
-    pub fn get_z(&self) -> i32  { self.z }
-    pub fn get_content(&self) -> &str { &self.content }
-    pub fn width(&self) -> i32  { self.width }
-    pub fn height(&self) -> i32 { self.height }
-    pub fn children_ref(&self) -> &[Layer] { &self.children }
+    pub fn get_id(&self) -> &str {
+        &self.id
+    }
+    pub fn get_x(&self) -> i32 {
+        self.x
+    }
+    pub fn get_y(&self) -> i32 {
+        self.y
+    }
+    pub fn get_z(&self) -> i32 {
+        self.z
+    }
+    pub fn get_content(&self) -> &str {
+        &self.content
+    }
+    pub fn width(&self) -> i32 {
+        self.width
+    }
+    pub fn height(&self) -> i32 {
+        self.height
+    }
+    pub fn children_ref(&self) -> &[Layer] {
+        &self.children
+    }
 
     /// Append child layers and recalculate the cached extent.
     pub fn add_layers(&mut self, layers: Vec<Layer>) {
@@ -198,11 +219,16 @@ pub struct LayerHit<'a> {
 
 impl<'a> LayerHit<'a> {
     fn empty() -> Self {
-        LayerHit { layer: None, bounds: Bounds::default() }
+        LayerHit {
+            layer: None,
+            bounds: Bounds::default(),
+        }
     }
 
     /// True if no layer was hit.
-    pub fn is_empty(&self) -> bool { self.layer.is_none() }
+    pub fn is_empty(&self) -> bool {
+        self.layer.is_none()
+    }
 
     /// ID of the hit layer, or `""` if no hit.
     pub fn id(&self) -> &str {
@@ -210,10 +236,14 @@ impl<'a> LayerHit<'a> {
     }
 
     /// The hit layer, or `None`.
-    pub fn layer(&self) -> Option<&Layer> { self.layer }
+    pub fn layer(&self) -> Option<&Layer> {
+        self.layer
+    }
 
     /// Absolute bounds of the hit layer.
-    pub fn bounds(&self) -> Bounds { self.bounds }
+    pub fn bounds(&self) -> Bounds {
+        self.bounds
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -256,7 +286,9 @@ impl Compositor {
     }
 
     /// Borrow the internal root layer (used by [crate::canvas::Canvas]).
-    pub fn root_ref(&self) -> &Layer { &self.root }
+    pub fn root_ref(&self) -> &Layer {
+        &self.root
+    }
 
     /// Collect all layers in z-ascending draw order with absolute bounds.
     fn flat_layers(&self) -> Vec<FlatLayer<'_>> {
@@ -293,7 +325,10 @@ impl Compositor {
                 continue;
             }
             if fl.bounds.contains(x, y) {
-                return LayerHit { layer: Some(fl.layer), bounds: fl.bounds };
+                return LayerHit {
+                    layer: Some(fl.layer),
+                    bounds: fl.bounds,
+                };
             }
         }
         LayerHit::empty()

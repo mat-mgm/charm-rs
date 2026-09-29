@@ -49,8 +49,10 @@ pub fn alphabet(_: &[TreeNode], i: usize) -> String {
 
 /// Roman numerals: `I.`, `II.`, `III.`, `IV.`, …
 pub fn roman(_: &[TreeNode], i: usize) -> String {
-    const ROMAN: &[&str] = &["M","CM","D","CD","C","XC","L","XL","X","IX","V","IV","I"];
-    const ARABIC: &[usize] = &[1000,900,500,400,100,90,50,40,10,9,5,4,1];
+    const ROMAN: &[&str] = &[
+        "M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I",
+    ];
+    const ARABIC: &[usize] = &[1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1];
     let mut result = String::new();
     let mut n = i + 1;
     for (v, &value) in ARABIC.iter().enumerate() {
@@ -84,7 +86,10 @@ impl List {
 
     /// Append a string item.
     pub fn item(mut self, value: impl Into<String>) -> Self {
-        self.tree = self.tree.child(vec![TreeNode::Leaf { value: value.into(), hidden: false }]);
+        self.tree = self.tree.child(vec![TreeNode::Leaf {
+            value: value.into(),
+            hidden: false,
+        }]);
         self
     }
 
