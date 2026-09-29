@@ -27,7 +27,7 @@ pub fn wrap(s: &str, width: usize, _breakpoints: &str) -> String {
 }
 
 fn wrap_line(line: &str, width: usize) -> String {
-    let words: Vec<&str> = line.split(' ').collect();
+    let words: Vec<&str> = line.trim_end_matches(' ').split(' ').collect();
     let mut out = String::new();
     let mut line_w = 0usize;
     let mut first = true;

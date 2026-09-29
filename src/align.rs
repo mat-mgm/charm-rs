@@ -60,7 +60,17 @@ pub fn align_text_horizontal(s: &str, pos: Position, width: i32, style: Option<&
 pub fn align_text_vertical(s: &str, pos: Position, height: i32) -> String {
     let str_height = s.matches('\n').count() as i32 + 1;
     if height < str_height {
-        return s.to_string();
+        let lines: Vec<&str> = s.split('\n').collect();
+        let h = height.max(0) as usize;
+        if pos == TOP {
+            return lines[..h].join("\n");
+        } else if pos == BOTTOM {
+            return lines[lines.len() - h..].join("\n");
+        } else {
+            let extra = lines.len() - h;
+            let start = (extra as f64 * pos.value()).round() as usize;
+            return lines[start..start + h].join("\n");
+        }
     }
     if pos == TOP {
         format!("{}{}", s, "\n".repeat((height - str_height) as usize))
