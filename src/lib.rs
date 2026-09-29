@@ -1,5 +1,5 @@
-pub mod style;
 pub mod ansi;
+pub mod style;
 
 pub use style::{Style, StyleConfig};
 
@@ -29,7 +29,11 @@ impl TermRenderer {
 
     /// Create a renderer from a custom `StyleConfig`.
     pub fn new_with_config(config: StyleConfig) -> Self {
-        Self { config, word_wrap: DEFAULT_WORD_WRAP, hyperlinks: false }
+        Self {
+            config,
+            word_wrap: DEFAULT_WORD_WRAP,
+            hyperlinks: false,
+        }
     }
 
     /// Create a renderer from a JSON stylesheet string.
@@ -64,8 +68,7 @@ impl TermRenderer {
     /// Render Markdown `input` to an ANSI-styled string.
     pub fn render(&self, input: &str) -> Result<String> {
         let width = self.effective_width();
-        let renderer = AnsiRenderer::new(&self.config, width)
-            .with_hyperlinks(self.hyperlinks);
+        let renderer = AnsiRenderer::new(&self.config, width).with_hyperlinks(self.hyperlinks);
         renderer.render(input)
     }
 
@@ -103,7 +106,10 @@ mod tests {
     }
 
     fn render_dracula(md: &str) -> String {
-        TermRenderer::new(Style::DraculaDark).unwrap().render(md).unwrap()
+        TermRenderer::new(Style::DraculaDark)
+            .unwrap()
+            .render(md)
+            .unwrap()
     }
 
     #[test]
@@ -127,8 +133,12 @@ mod tests {
     fn render_nonempty_for_all_styles() {
         let md = "# Hello\nThis is **bold** and *italic*.\n";
         for style in [
-            Style::Dark, Style::Light, Style::DraculaDark,
-            Style::TokyoNight, Style::Ascii, Style::Notty,
+            Style::Dark,
+            Style::Light,
+            Style::DraculaDark,
+            Style::TokyoNight,
+            Style::Ascii,
+            Style::Notty,
         ] {
             let out = TermRenderer::new(style).unwrap().render(md).unwrap();
             assert!(!out.is_empty(), "{style:?} rendered empty");
@@ -138,7 +148,10 @@ mod tests {
     #[test]
     fn ansi_codes_present_for_styled_themes() {
         let out = render_dracula("**bold**");
-        assert!(out.contains('\x1b'), "styled output should contain ANSI codes");
+        assert!(
+            out.contains('\x1b'),
+            "styled output should contain ANSI codes"
+        );
     }
 
     #[test]
@@ -161,7 +174,10 @@ mod tests {
     fn blockquote_has_prefix() {
         let out = render_ascii("> hello\n");
         assert!(out.contains("hello"));
-        assert!(out.contains('|') || out.contains('│'), "blockquote should have a border");
+        assert!(
+            out.contains('|') || out.contains('│'),
+            "blockquote should have a border"
+        );
     }
 
     #[test]
@@ -212,7 +228,9 @@ mod tests {
         assert!(out.contains("Item two"), "missing item two");
         assert!(out.contains("Item three"), "missing item three");
         // Items must NOT be on the same line.
-        let line_with_both = out.lines().any(|l| l.contains("Item one") && l.contains("Item two"));
+        let line_with_both = out
+            .lines()
+            .any(|l| l.contains("Item one") && l.contains("Item two"));
         assert!(!line_with_both, "items merged onto same line: {out:?}");
     }
 
@@ -222,7 +240,10 @@ mod tests {
         let out = render_ascii(md);
         // Should have exactly one task marker per item, not bullet + task marker.
         let done_line = out.lines().find(|l| l.contains("Done")).unwrap_or("");
-        assert!(!done_line.contains('•'), "task item should not have bullet: {done_line:?}");
+        assert!(
+            !done_line.contains('•'),
+            "task item should not have bullet: {done_line:?}"
+        );
     }
 
     #[test]
@@ -241,7 +262,10 @@ mod tests {
     fn table_box_drawing() {
         let md = "| A | B |\n|---|---|\n| 1 | 2 |\n";
         let out = render_ascii(md);
-        assert!(out.contains('┌') || out.contains('─'), "expected box-drawing top border");
+        assert!(
+            out.contains('┌') || out.contains('─'),
+            "expected box-drawing top border"
+        );
         assert!(out.contains('│'), "expected column separator │");
     }
 
@@ -261,10 +285,15 @@ mod tests {
     #[test]
     fn hyperlinks_osc8_emitted_when_enabled() {
         let md = "A [link](https://example.com) here\n";
-        let out = TermRenderer::new(Style::Dark).unwrap()
+        let out = TermRenderer::new(Style::Dark)
+            .unwrap()
             .with_hyperlinks(true)
-            .render(md).unwrap();
-        assert!(out.contains("\x1b]8;;https://example.com\x07"), "OSC 8 open missing");
+            .render(md)
+            .unwrap();
+        assert!(
+            out.contains("\x1b]8;;https://example.com\x07"),
+            "OSC 8 open missing"
+        );
         assert!(out.contains("\x1b]8;;\x07"), "OSC 8 close missing");
     }
 
@@ -272,11 +301,13 @@ mod tests {
     fn hyperlinks_osc8_absent_when_disabled() {
         let md = "A [link](https://example.com) here\n";
         let out = render_dark(md);
-        assert!(!out.contains("\x1b]8;"), "OSC 8 should not appear when hyperlinks disabled");
+        assert!(
+            !out.contains("\x1b]8;"),
+            "OSC 8 should not appear when hyperlinks disabled"
+        );
     }
 
     fn render_dark(md: &str) -> String {
         TermRenderer::new(Style::Dark).unwrap().render(md).unwrap()
     }
 }
-

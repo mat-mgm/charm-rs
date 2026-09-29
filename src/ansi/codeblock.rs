@@ -1,5 +1,5 @@
-use crate::style::{StyleCodeBlock, StylePrimitive};
 use super::emphasis::styled;
+use crate::style::{StyleCodeBlock, StylePrimitive};
 use syntect::easy::HighlightLines;
 use syntect::highlighting::ThemeSet;
 use syntect::parsing::SyntaxSet;
@@ -49,7 +49,10 @@ fn try_highlight(code: &str, lang: &str) -> Option<String> {
                 continue;
             }
             let fg = style.foreground;
-            lout.push_str(&format!("\x1b[38;2;{};{};{}m{text}\x1b[0m", fg.r, fg.g, fg.b));
+            lout.push_str(&format!(
+                "\x1b[38;2;{};{};{}m{text}\x1b[0m",
+                fg.r, fg.g, fg.b
+            ));
         }
         line_outs.push(lout);
     }

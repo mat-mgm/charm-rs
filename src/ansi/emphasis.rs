@@ -48,7 +48,11 @@ pub fn close_codes(s: &StylePrimitive) -> &'static str {
         || s.faint == Some(true)
         || s.inverse == Some(true)
         || s.blink == Some(true);
-    if any { "\x1b[0m" } else { "" }
+    if any {
+        "\x1b[0m"
+    } else {
+        ""
+    }
 }
 
 /// Wrap `text` with ANSI codes from `style`.

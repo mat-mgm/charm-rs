@@ -1,6 +1,6 @@
+use crate::style::StyleTable;
 use pulldown_cmark::Alignment;
 use unicode_width::UnicodeWidthStr;
-use crate::style::StyleTable;
 
 const COL_SEP: &str = "│";
 const H_LINE: &str = "─";

@@ -1,8 +1,8 @@
+pub mod codeblock;
 pub mod elements;
 pub mod emphasis;
 pub mod link;
 pub mod margin;
-pub mod codeblock;
 pub mod table;
 
 use crate::{Result, StyleConfig};
@@ -16,7 +16,11 @@ pub struct Renderer<'a> {
 
 impl<'a> Renderer<'a> {
     pub fn new(config: &'a StyleConfig, word_wrap: usize) -> Self {
-        Self { config, word_wrap, hyperlinks: false }
+        Self {
+            config,
+            word_wrap,
+            hyperlinks: false,
+        }
     }
 
     pub fn with_hyperlinks(mut self, enabled: bool) -> Self {

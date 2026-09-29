@@ -1,15 +1,15 @@
-use pulldown_cmark::{
-    Event, HeadingLevel, LinkType, Parser, Tag, TagEnd, CodeBlockKind, Alignment,
-    TagEnd::DefinitionListTitle, TagEnd::DefinitionListDefinition,
-};
 use lipgloss_rs::wrap;
+use pulldown_cmark::{
+    Alignment, CodeBlockKind, Event, HeadingLevel, LinkType, Parser, Tag, TagEnd,
+    TagEnd::DefinitionListDefinition, TagEnd::DefinitionListTitle,
+};
 
-use crate::{Result, StyleConfig};
-use crate::style::{StyleBlock, StylePrimitive};
-use super::emphasis::styled;
-use super::link::{render_link, render_image, linkify_text};
-use super::margin::{apply_margin, indent_lines};
 use super::codeblock::highlight_code;
+use super::emphasis::styled;
+use super::link::{linkify_text, render_image, render_link};
+use super::margin::{apply_margin, indent_lines};
+use crate::style::{StyleBlock, StylePrimitive};
+use crate::{Result, StyleConfig};
 
 /// A block on the stack: accumulated text + block-level style.
 struct Block {
@@ -94,7 +94,10 @@ impl<'cfg> RenderCtx<'cfg> {
     }
 
     fn push_block(&mut self, style: StyleBlock) {
-        self.blocks.push(Block { buf: String::new(), style });
+        self.blocks.push(Block {
+            buf: String::new(),
+            style,
+        });
     }
 
     fn pop_block(&mut self) -> Option<Block> {
@@ -116,11 +119,10 @@ impl<'cfg> RenderCtx<'cfg> {
     /// Compute effective inline style (cascade parent block style + all inline layers).
     fn effective_inline(&self) -> StylePrimitive {
         let base = self.current_style().base.clone();
-        self.inline_stack.iter().fold(base, |acc, s| {
-            StylePrimitive::cascade(&acc, &s.style)
-        })
+        self.inline_stack
+            .iter()
+            .fold(base, |acc, s| StylePrimitive::cascade(&acc, &s.style))
     }
-
 
     /// Available width for the current block after subtracting margins.
     fn available_width(&self) -> usize {
@@ -131,14 +133,17 @@ impl<'cfg> RenderCtx<'cfg> {
         let level = self.cfg.list.level_indent as usize;
         let level = if level == 0 { 2 } else { level };
         let list_indent: usize = self.list_stack.len() * level;
-        let bq_indent: usize = self.blocks.iter()
+        let bq_indent: usize = self
+            .blocks
+            .iter()
             .filter(|b| b.style.indent.is_some())
             .map(|b| {
                 let token_len = b.style.indent_token.as_deref().unwrap_or(" ").len();
                 b.style.indent.unwrap_or(0) as usize * token_len
             })
             .sum();
-        self.word_wrap.saturating_sub(doc_margin + list_indent + bq_indent)
+        self.word_wrap
+            .saturating_sub(doc_margin + list_indent + bq_indent)
     }
 
     /// Flush the pending item prefix to the current buffer, if any.
@@ -188,8 +193,22 @@ pub fn render_events<'a>(
                 let normalize = |s: &str| s.replace('\u{00a0}', " ");
                 let prefix = normalize(ctx.cfg.code.base.prefix.as_deref().unwrap_or(""));
                 let suffix = normalize(ctx.cfg.code.base.suffix.as_deref().unwrap_or(""));
-                let block_prefix = ctx.cfg.code.base.block_prefix.as_deref().unwrap_or("").to_string();
-                let block_suffix = ctx.cfg.code.base.block_suffix.as_deref().unwrap_or("").to_string();
+                let block_prefix = ctx
+                    .cfg
+                    .code
+                    .base
+                    .block_prefix
+                    .as_deref()
+                    .unwrap_or("")
+                    .to_string();
+                let block_suffix = ctx
+                    .cfg
+                    .code
+                    .base
+                    .block_suffix
+                    .as_deref()
+                    .unwrap_or("")
+                    .to_string();
                 let inline = format!("{block_prefix}{prefix}{s}{suffix}{block_suffix}");
                 ctx.current_buf().push_str(&inline);
             }
@@ -212,7 +231,11 @@ pub fn render_events<'a>(
                 let content = raw.trim_matches('\n');
                 let s = styled(content, rule_style);
                 let margin = ctx.cfg.document.margin.unwrap_or(0);
-                let indented = if margin > 0 { apply_margin(&s, margin, 0, "") } else { s };
+                let indented = if margin > 0 {
+                    apply_margin(&s, margin, 0, "")
+                } else {
+                    s
+                };
                 let buf = &mut ctx.blocks.last_mut().unwrap().buf;
                 buf.push('\n');
                 buf.push_str(&indented);
@@ -255,7 +278,8 @@ pub fn render_events<'a>(
                         ctx.current_buf().push('\n');
                     }
                     first_block = false;
-                    let style = StyleBlock::cascade(&ctx.current_style().clone(), &ctx.cfg.paragraph);
+                    let style =
+                        StyleBlock::cascade(&ctx.current_style().clone(), &ctx.cfg.paragraph);
                     ctx.push_block(style);
                 }
             }
@@ -276,7 +300,11 @@ pub fn render_events<'a>(
                     // Paragraphs inside blockquotes must NOT get extra margin — the blockquote
                     // block applies margin for the whole block at End(BlockQuote).
                     let at_doc_level = ctx.blocks.len() == 1;
-                    let margin = if at_doc_level { ctx.cfg.document.margin.unwrap_or(0) } else { 0 };
+                    let margin = if at_doc_level {
+                        ctx.cfg.document.margin.unwrap_or(0)
+                    } else {
+                        0
+                    };
                     let indented = if margin > 0 {
                         apply_margin(&wrapped, margin, 0, "")
                     } else {
@@ -311,8 +339,16 @@ pub fn render_events<'a>(
                 if let Some(blk) = ctx.pop_block() {
                     let width = ctx.available_width();
                     let margin = ctx.cfg.document.margin.unwrap_or(0);
-                    let wrapped = if width > 0 { wrap(&blk.buf, width, "") } else { blk.buf.clone() };
-                    let indented = if margin > 0 { apply_margin(&wrapped, margin, 0, "") } else { wrapped };
+                    let wrapped = if width > 0 {
+                        wrap(&blk.buf, width, "")
+                    } else {
+                        blk.buf.clone()
+                    };
+                    let indented = if margin > 0 {
+                        apply_margin(&wrapped, margin, 0, "")
+                    } else {
+                        wrapped
+                    };
                     ctx.current_buf().push_str(&indented);
                     // Emit inline suffix in heading style (e.g. h1's trailing " " inside bg color).
                     let suffix = blk.style.base.suffix.as_deref().unwrap_or("");
@@ -343,7 +379,11 @@ pub fn render_events<'a>(
                     // Nested blockquotes must NOT get extra margin — the outer block
                     // applies margin when it finishes.
                     let at_doc_level = ctx.blocks.len() == 1;
-                    let margin = if at_doc_level { ctx.cfg.document.margin.unwrap_or(0) } else { 0 };
+                    let margin = if at_doc_level {
+                        ctx.cfg.document.margin.unwrap_or(0)
+                    } else {
+                        0
+                    };
                     let with_margin = if margin > 0 {
                         apply_margin(&indented, margin, 0, "")
                     } else {
@@ -406,7 +446,11 @@ pub fn render_events<'a>(
             Event::Start(Tag::List(start)) => {
                 let is_top_level = ctx.list_stack.is_empty();
                 let depth = ctx.list_stack.len();
-                ctx.list_stack.push(ListState { ordered: start, depth, is_top_level });
+                ctx.list_stack.push(ListState {
+                    ordered: start,
+                    depth,
+                    is_top_level,
+                });
 
                 if is_top_level {
                     // Top-level list: push a dedicated block to collect content,
@@ -456,8 +500,8 @@ pub fn render_events<'a>(
                 let marker = if let Some(ls) = ctx.list_stack.last_mut() {
                     match &mut ls.ordered {
                         Some(n) => {
-                            let enum_suffix = ctx.cfg.enumeration.block_prefix
-                                .as_deref().unwrap_or(". ");
+                            let enum_suffix =
+                                ctx.cfg.enumeration.block_prefix.as_deref().unwrap_or(". ");
                             let m = format!("{n}{enum_suffix}");
                             *n += 1;
                             styled(&m, &ctx.cfg.enumeration)
@@ -501,28 +545,38 @@ pub fn render_events<'a>(
 
             // ── Inline emphasis ──────────────────────────────────────────
             Event::Start(Tag::Emphasis) => {
-                ctx.inline_stack.push(InlineStyle { style: ctx.cfg.emph.clone() });
+                ctx.inline_stack.push(InlineStyle {
+                    style: ctx.cfg.emph.clone(),
+                });
             }
             Event::End(TagEnd::Emphasis) => {
                 ctx.inline_stack.pop();
             }
 
             Event::Start(Tag::Strong) => {
-                ctx.inline_stack.push(InlineStyle { style: ctx.cfg.strong.clone() });
+                ctx.inline_stack.push(InlineStyle {
+                    style: ctx.cfg.strong.clone(),
+                });
             }
             Event::End(TagEnd::Strong) => {
                 ctx.inline_stack.pop();
             }
 
             Event::Start(Tag::Strikethrough) => {
-                ctx.inline_stack.push(InlineStyle { style: ctx.cfg.strikethrough.clone() });
+                ctx.inline_stack.push(InlineStyle {
+                    style: ctx.cfg.strikethrough.clone(),
+                });
             }
             Event::End(TagEnd::Strikethrough) => {
                 ctx.inline_stack.pop();
             }
 
             // ── Links ────────────────────────────────────────────────────
-            Event::Start(Tag::Link { link_type, dest_url, .. }) => {
+            Event::Start(Tag::Link {
+                link_type,
+                dest_url,
+                ..
+            }) => {
                 // pulldown-cmark strips "mailto:" from email autolinks; restore it so
                 // render_link sees the full URL and formats it as "addr mailto:addr"
                 // matching original glamour (goldmark-based) output.
@@ -568,9 +622,18 @@ pub fn render_events<'a>(
             Event::End(TagEnd::Table) => {
                 if let Some(tbl) = ctx.table.take() {
                     let avail = ctx.available_width();
-                    let rendered = super::table::render_table(tbl.rows, &tbl.alignments, &ctx.cfg.table, avail);
+                    let rendered = super::table::render_table(
+                        tbl.rows,
+                        &tbl.alignments,
+                        &ctx.cfg.table,
+                        avail,
+                    );
                     let margin = ctx.cfg.document.margin.unwrap_or(0);
-                    let indented = if margin > 0 { apply_margin(&rendered, margin, 0, "") } else { rendered };
+                    let indented = if margin > 0 {
+                        apply_margin(&rendered, margin, 0, "")
+                    } else {
+                        rendered
+                    };
                     if !first_block && ctx.blocks.len() == 1 {
                         ctx.current_buf().push('\n');
                     }
@@ -635,9 +698,17 @@ pub fn render_events<'a>(
                 let text = text.trim().to_string();
                 if !text.is_empty() {
                     let width = ctx.available_width();
-                    let wrapped = if width > 0 { wrap(&text, width, "") } else { text };
+                    let wrapped = if width > 0 {
+                        wrap(&text, width, "")
+                    } else {
+                        text
+                    };
                     let margin = ctx.cfg.document.margin.unwrap_or(0);
-                    let indented = if margin > 0 { apply_margin(&wrapped, margin, 0, "") } else { wrapped };
+                    let indented = if margin > 0 {
+                        apply_margin(&wrapped, margin, 0, "")
+                    } else {
+                        wrapped
+                    };
                     ctx.current_buf().push_str(&indented);
                     ctx.current_buf().push('\n');
                     // Reset first_block so the following paragraph does NOT add a blank line
@@ -658,7 +729,10 @@ pub fn render_events<'a>(
                 }
                 first_block = false;
                 // Push a block to collect all content for margin application.
-                let style = StyleBlock { base: ctx.current_style().base.clone(), ..Default::default() };
+                let style = StyleBlock {
+                    base: ctx.current_style().base.clone(),
+                    ..Default::default()
+                };
                 ctx.push_block(style);
             }
             Event::End(TagEnd::DefinitionList) => {
@@ -681,19 +755,27 @@ pub fn render_events<'a>(
             Event::End(DefinitionListTitle) => {
                 // Title text was written to the definition list block — end with newline.
                 let buf = ctx.current_buf();
-                if !buf.ends_with('\n') { buf.push('\n'); }
+                if !buf.ends_with('\n') {
+                    buf.push('\n');
+                }
             }
             Event::Start(Tag::DefinitionListDefinition) => {
                 // Emit the bullet (skip the leading "\n" from block_prefix since title
                 // already ended with "\n").
-                let block_prefix = ctx.cfg.definition_description
-                    .block_prefix.as_deref().unwrap_or(": ");
+                let block_prefix = ctx
+                    .cfg
+                    .definition_description
+                    .block_prefix
+                    .as_deref()
+                    .unwrap_or(": ");
                 let bullet = block_prefix.trim_start_matches('\n');
                 ctx.current_buf().push_str(bullet);
             }
             Event::End(DefinitionListDefinition) => {
                 let buf = ctx.current_buf();
-                if !buf.ends_with('\n') { buf.push('\n'); }
+                if !buf.ends_with('\n') {
+                    buf.push('\n');
+                }
             }
 
             // ── FootnoteReference (skip) ─────────────────────────────────

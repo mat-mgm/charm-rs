@@ -1,6 +1,6 @@
-use linkify::{LinkFinder, LinkKind};
-use crate::style::{StyleConfig, StylePrimitive};
 use super::emphasis::styled;
+use crate::style::{StyleConfig, StylePrimitive};
+use linkify::{LinkFinder, LinkKind};
 
 fn osc8_wrap(content: &str, url: &str) -> String {
     format!("\x1b]8;;{url}\x07{content}\x1b]8;;\x07")
@@ -32,7 +32,12 @@ pub fn render_link(text: &str, url: &str, cfg: &StyleConfig, hyperlinks: bool) -
 /// Plain-text portions use `text_style`; URLs use `cfg.link`; emails use
 /// `cfg.link_text` + space + `cfg.link` for the mailto: URL — matching Go
 /// glamour's linkify/autolink rendering.
-pub fn linkify_text(text: &str, text_style: &StylePrimitive, cfg: &StyleConfig, hyperlinks: bool) -> String {
+pub fn linkify_text(
+    text: &str,
+    text_style: &StylePrimitive,
+    cfg: &StyleConfig,
+    hyperlinks: bool,
+) -> String {
     let finder = LinkFinder::new();
     let spans: Vec<_> = finder.spans(text).collect();
     // If no links found, fast path.

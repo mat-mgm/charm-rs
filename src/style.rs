@@ -25,7 +25,9 @@ impl Style {
     }
 }
 
-fn is_zero_uint(v: &u32) -> bool { *v == 0 }
+fn is_zero_uint(v: &u32) -> bool {
+    *v == 0
+}
 
 /// Colours and text-decoration overrides for a single Markdown element.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -117,37 +119,68 @@ pub struct StyleTable {
 /// Chroma per-token overrides for fenced code blocks.
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct Chroma {
-    #[serde(skip_serializing_if = "Option::is_none")] pub text: Option<StylePrimitive>,
-    #[serde(skip_serializing_if = "Option::is_none")] pub error: Option<StylePrimitive>,
-    #[serde(skip_serializing_if = "Option::is_none")] pub comment: Option<StylePrimitive>,
-    #[serde(skip_serializing_if = "Option::is_none")] pub comment_preproc: Option<StylePrimitive>,
-    #[serde(skip_serializing_if = "Option::is_none")] pub keyword: Option<StylePrimitive>,
-    #[serde(skip_serializing_if = "Option::is_none")] pub keyword_reserved: Option<StylePrimitive>,
-    #[serde(skip_serializing_if = "Option::is_none")] pub keyword_namespace: Option<StylePrimitive>,
-    #[serde(skip_serializing_if = "Option::is_none")] pub keyword_type: Option<StylePrimitive>,
-    #[serde(skip_serializing_if = "Option::is_none")] pub operator: Option<StylePrimitive>,
-    #[serde(skip_serializing_if = "Option::is_none")] pub punctuation: Option<StylePrimitive>,
-    #[serde(skip_serializing_if = "Option::is_none")] pub name: Option<StylePrimitive>,
-    #[serde(skip_serializing_if = "Option::is_none")] pub name_builtin: Option<StylePrimitive>,
-    #[serde(skip_serializing_if = "Option::is_none")] pub name_tag: Option<StylePrimitive>,
-    #[serde(skip_serializing_if = "Option::is_none")] pub name_attribute: Option<StylePrimitive>,
-    #[serde(skip_serializing_if = "Option::is_none")] pub name_class: Option<StylePrimitive>,
-    #[serde(skip_serializing_if = "Option::is_none")] pub name_constant: Option<StylePrimitive>,
-    #[serde(skip_serializing_if = "Option::is_none")] pub name_decorator: Option<StylePrimitive>,
-    #[serde(skip_serializing_if = "Option::is_none")] pub name_exception: Option<StylePrimitive>,
-    #[serde(skip_serializing_if = "Option::is_none")] pub name_function: Option<StylePrimitive>,
-    #[serde(skip_serializing_if = "Option::is_none")] pub name_other: Option<StylePrimitive>,
-    #[serde(skip_serializing_if = "Option::is_none")] pub literal: Option<StylePrimitive>,
-    #[serde(skip_serializing_if = "Option::is_none")] pub literal_number: Option<StylePrimitive>,
-    #[serde(skip_serializing_if = "Option::is_none")] pub literal_date: Option<StylePrimitive>,
-    #[serde(skip_serializing_if = "Option::is_none")] pub literal_string: Option<StylePrimitive>,
-    #[serde(skip_serializing_if = "Option::is_none")] pub literal_string_escape: Option<StylePrimitive>,
-    #[serde(skip_serializing_if = "Option::is_none")] pub generic_deleted: Option<StylePrimitive>,
-    #[serde(skip_serializing_if = "Option::is_none")] pub generic_emph: Option<StylePrimitive>,
-    #[serde(skip_serializing_if = "Option::is_none")] pub generic_inserted: Option<StylePrimitive>,
-    #[serde(skip_serializing_if = "Option::is_none")] pub generic_strong: Option<StylePrimitive>,
-    #[serde(skip_serializing_if = "Option::is_none")] pub generic_subheading: Option<StylePrimitive>,
-    #[serde(skip_serializing_if = "Option::is_none")] pub background: Option<StylePrimitive>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub text: Option<StylePrimitive>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub error: Option<StylePrimitive>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub comment: Option<StylePrimitive>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub comment_preproc: Option<StylePrimitive>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub keyword: Option<StylePrimitive>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub keyword_reserved: Option<StylePrimitive>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub keyword_namespace: Option<StylePrimitive>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub keyword_type: Option<StylePrimitive>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub operator: Option<StylePrimitive>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub punctuation: Option<StylePrimitive>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name: Option<StylePrimitive>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name_builtin: Option<StylePrimitive>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name_tag: Option<StylePrimitive>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name_attribute: Option<StylePrimitive>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name_class: Option<StylePrimitive>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name_constant: Option<StylePrimitive>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name_decorator: Option<StylePrimitive>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name_exception: Option<StylePrimitive>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name_function: Option<StylePrimitive>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub name_other: Option<StylePrimitive>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub literal: Option<StylePrimitive>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub literal_number: Option<StylePrimitive>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub literal_date: Option<StylePrimitive>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub literal_string: Option<StylePrimitive>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub literal_string_escape: Option<StylePrimitive>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub generic_deleted: Option<StylePrimitive>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub generic_emph: Option<StylePrimitive>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub generic_inserted: Option<StylePrimitive>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub generic_strong: Option<StylePrimitive>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub generic_subheading: Option<StylePrimitive>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub background: Option<StylePrimitive>,
 }
 
 /// Code-block style (block + optional theme + chroma tokens).
@@ -241,12 +274,21 @@ impl StylePrimitive {
     /// Cascade: child overrides parent where child has Some value.
     pub fn cascade(parent: &Self, child: &Self) -> Self {
         Self {
-            block_prefix: child.block_prefix.clone().or_else(|| parent.block_prefix.clone()),
-            block_suffix: child.block_suffix.clone().or_else(|| parent.block_suffix.clone()),
+            block_prefix: child
+                .block_prefix
+                .clone()
+                .or_else(|| parent.block_prefix.clone()),
+            block_suffix: child
+                .block_suffix
+                .clone()
+                .or_else(|| parent.block_suffix.clone()),
             prefix: child.prefix.clone().or_else(|| parent.prefix.clone()),
             suffix: child.suffix.clone().or_else(|| parent.suffix.clone()),
             color: child.color.clone().or_else(|| parent.color.clone()),
-            background_color: child.background_color.clone().or_else(|| parent.background_color.clone()),
+            background_color: child
+                .background_color
+                .clone()
+                .or_else(|| parent.background_color.clone()),
             underline: child.underline.or(parent.underline),
             bold: child.bold.or(parent.bold),
             upper: child.upper.or(parent.upper),
@@ -268,7 +310,10 @@ impl StyleBlock {
         Self {
             base: StylePrimitive::cascade(&parent.base, &child.base),
             indent: child.indent.or(parent.indent),
-            indent_token: child.indent_token.clone().or_else(|| parent.indent_token.clone()),
+            indent_token: child
+                .indent_token
+                .clone()
+                .or_else(|| parent.indent_token.clone()),
             margin: child.margin.or(parent.margin),
         }
     }
@@ -288,7 +333,9 @@ mod tests {
             Style::Ascii,
             Style::Notty,
         ] {
-            style.config().unwrap_or_else(|e| panic!("{style:?} failed: {e}"));
+            style
+                .config()
+                .unwrap_or_else(|e| panic!("{style:?} failed: {e}"));
         }
     }
 
