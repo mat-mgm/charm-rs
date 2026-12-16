@@ -1,0 +1,31 @@
+[package]
+name = "charm-rs"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+description = "Native Rust port of the Charm terminal UI stack (Lip Gloss, Bubble Tea, Bubbles, Huh, Glamour, Glow)."
+
+[dependencies]
+lipgloss-rs  = { path = "lipgloss-rs" }
+bubbletea-rs = { path = "bubbletea-rs" }
+bubbles-rs   = { path = "bubbles-rs" }
+huh-rs       = { path = "huh-rs" }
+glamour-rs   = { path = "glamour-rs" }
+tokio        = { version = "1", features = ["rt-multi-thread", "macros", "time"] }
+
+[[example]]
+name = "lipgloss_gallery"
+path = "examples/lipgloss_gallery.rs"
+
+[[example]]
+name = "ops_dashboard"
+path = "examples/ops_dashboard.rs"
+
+[[example]]
+name = "project_wizard"
+path = "examples/project_wizard.rs"
+
+[[example]]
+name = "markdown_studio"
+path = "examples/markdown_studio.rs"

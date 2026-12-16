@@ -1,3 +1,4 @@
-projex/
 tests/
-charm
+/target
+Cargo.lock
+result
