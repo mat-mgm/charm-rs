@@ -17,7 +17,7 @@ A native, idiomatic **Rust** port of the [Charm](https://charm.land) terminal UI
 
 ## Stack Architecture
 
-`charm-rs` mirrors the layered design of the Go Charm ecosystem. Each crate lives in its own submodule with independent tests, examples, and `flake.nix`, and can be used standalone or composed together:
+`charm-rs` mirrors the layered design of the Go Charm ecosystem. Each crate lives in its own directory with independent tests, examples, and `flake.nix`, and can be used standalone or composed together:
 
 ```text
   lipgloss-rs      Declarative styling, TrueColor/CIE L*a*b* blending, borders, tables, trees, lists
@@ -124,18 +124,16 @@ cargo run --manifest-path glow-rs/Cargo.toml -- --tui -s dracula tests/all-eleme
 
 ## Getting Started
 
-### Clone with Submodules
+### Clone
 
 ```bash
-git clone --recurse-submodules https://git.rsrun.org/mat-mgm/charm-rs.git
+git clone https://git.rsrun.org/mat-mgm/charm-rs.git
 cd charm-rs
 ```
 
-If you already cloned without `--recurse-submodules`:
-
-```bash
-git submodule update --init --recursive
-```
+Each crate's full history was merged in from its original repository, so
+`git log` covers all of it; for one crate's commits before the merge, use
+`git log <merge-commit>^2` (e.g. `git log --grep 'Merge lipgloss-rs'` to find it).
 
 ### Run Any Showcase Example
 
@@ -198,7 +196,7 @@ async fn main() -> tea::Result<()> {
 
 ### Crate-Level Examples & Tests
 
-Each submodule also ships its own focused examples and test suite:
+Each crate also ships its own focused examples and test suite:
 
 ```bash
 # Run tests for a crate
