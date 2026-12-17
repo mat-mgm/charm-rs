@@ -1,0 +1,24 @@
+[package]
+name = "lipgloss-rs"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.91"
+description = "A Rust port of Lip Gloss (charm.land/lipgloss), style definitions for nice terminal layouts."
+license = "MIT"
+repository = "local"
+
+[dependencies]
+unicode-width = "0.2"
+unicode-segmentation = "1"
+
+[[example]]
+name = "simple"
+path = "examples/simple.rs"
+
+[[example]]
+name = "borders"
+path = "examples/borders.rs"
+
+[[example]]
+name = "layout"
+path = "examples/layout.rs"
