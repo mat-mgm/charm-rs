@@ -1,0 +1,62 @@
+[package]
+name = "bubbles-rs"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.91"
+description = "A Rust port of Bubbles (charm.land/bubbles), the component library for Bubble Tea."
+license = "MIT"
+repository = "local"
+
+[dependencies]
+bubbletea-rs = { path = "../bubbletea-rs" }
+lipgloss-rs = { path = "../lipgloss-rs" }
+unicode-width = "0.2"
+unicode-segmentation = "1"
+arboard = { version = "3", optional = true }
+
+[features]
+default = []
+clipboard = ["dep:arboard"]
+
+[dev-dependencies]
+tokio = { version = "1", features = ["full"] }
+
+[[example]]
+name = "spinner"
+path = "examples/spinner.rs"
+
+[[example]]
+name = "progress"
+path = "examples/progress.rs"
+
+[[example]]
+name = "textinput"
+path = "examples/textinput.rs"
+
+[[example]]
+name = "textarea"
+path = "examples/textarea.rs"
+
+[[example]]
+name = "viewport"
+path = "examples/viewport.rs"
+
+[[example]]
+name = "table"
+path = "examples/table.rs"
+
+[[example]]
+name = "list"
+path = "examples/list.rs"
+
+[[example]]
+name = "timer"
+path = "examples/timer.rs"
+
+[[example]]
+name = "stopwatch"
+path = "examples/stopwatch.rs"
+
+[[example]]
+name = "filepicker"
+path = "examples/filepicker.rs"
