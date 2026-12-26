@@ -5,7 +5,7 @@ edition = "2021"
 rust-version = "1.91"
 description = "A Rust port of Lip Gloss (charm.land/lipgloss), style definitions for nice terminal layouts."
 license = "MIT"
-repository = "local"
+repository = "https://git.rsrun.org/mat-mgm/charm-rs"
 
 [dependencies]
 unicode-width = "0.2"

@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 license = "MIT"
+repository = "https://git.rsrun.org/mat-mgm/charm-rs"
 description = "Native Rust port of the Charm terminal UI stack (Lip Gloss, Bubble Tea, Bubbles, Huh, Glamour, Glow)."
 
 [dependencies]

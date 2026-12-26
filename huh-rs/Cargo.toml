@@ -5,7 +5,7 @@ edition = "2021"
 rust-version = "1.82"
 description = "A Rust port of Huh (charm.land/huh/v2), interactive forms and prompts for the terminal."
 license = "MIT"
-repository = "local"
+repository = "https://git.rsrun.org/mat-mgm/charm-rs"
 
 [dependencies]
 bubbletea-rs = { path = "../bubbletea-rs" }

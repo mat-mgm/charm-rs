@@ -5,7 +5,7 @@ edition = "2021"
 rust-version = "1.91"
 description = "A Rust port of Bubbles (charm.land/bubbles), the component library for Bubble Tea."
 license = "MIT"
-repository = "local"
+repository = "https://git.rsrun.org/mat-mgm/charm-rs"
 
 [dependencies]
 bubbletea-rs = { path = "../bubbletea-rs" }

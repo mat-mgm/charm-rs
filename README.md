@@ -135,6 +135,17 @@ Each crate's full history was merged in from its original repository, so
 `git log` covers all of it; for one crate's commits before the merge, use
 `git log <merge-commit>^2` (e.g. `git log --grep 'Merge lipgloss-rs'` to find it).
 
+### Depend on Individual Crates via Git
+
+Cargo automatically resolves individual crates inside this monorepo by package name:
+
+```toml
+[dependencies]
+lipgloss-rs  = { git = "https://git.rsrun.org/mat-mgm/charm-rs.git" }
+bubbletea-rs = { git = "https://git.rsrun.org/mat-mgm/charm-rs.git" }
+bubbles-rs   = { git = "https://git.rsrun.org/mat-mgm/charm-rs.git" }
+```
+
 ### Run Any Showcase Example
 
 ```bash
